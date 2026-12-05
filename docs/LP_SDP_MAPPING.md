@@ -21,11 +21,11 @@ are fixed, all the coefficients below are concrete rationals: Krawtchouk values
 | (115c) `(K/2^n)(M A)_j = A_j`, `j < d` | `StandardLP.macW_eq` | linear equality | MacWilliams (113) + distance ⇔ `A_j = B_j` (`macWilliams`, `hasCodeDistance_iff_enumerators`, **proved**) |
 | (115d) `(K/2^n)(M A)_j ≥ A_j`, `j ≥ d` | `StandardLP.macW_ge` | linear inequality | MacWilliams + `A_j ≤ B_j` (`enumA_le_enumB`, **proved**) |
 | (115e) `M̃ A ≥ 0` (shadow) | `StandardLP.shadow` | linear inequality | Rains' shadow (114) (`shadow_nonneg` / `slSh_nonneg`, **proved**) |
-| (133c) `A_w ≥ y` | `WeightLP.aw` | linear inequality | weight-optimal generating set, eq. (117) |
-| (133d) `∑_{i<w} A_i ≤ 2^{n-k-y}` | `WeightLP.low` | linear inequality | optimality of the generating set, eq. (118) |
-| (133e) growth law `∑_{m≤M} A_m ≥ growthBound` | `WeightLP.growth` | linear inequalities (one per `M`) | products of generators, eq. (119); RHS is `QWE.growthBound` |
-| (133f) `∑ A_{2i} = 2^{n-k-parity}` | `WeightLP.parityEq` | linear equality | even/odd split, eqs. (120)–(122) |
-| (133g) `b_single · A_1 = 0` | `WeightLP.single` | linear equality (when flag on) | H.3 / Lemma 8 (`single_flag_sound`, admitted) |
+| (133c) `A_w ≥ y` | `WeightLP.aw` | linear inequality | weight-optimal generating set, eq. (117) (`weightLP_feasible`, **proved**) |
+| (133d) `∑_{i<w} A_i ≤ 2^{n-k-y}` | `WeightLP.low` | linear inequality | optimality of the generating set, eq. (118) (**proved**) |
+| (133e) growth law `∑_{m≤M} A_m ≥ growthBound` | `WeightLP.growth` | linear inequalities (one per `M`) | products of generators, eq. (119); RHS is `QWE.growthBound` (`growth_count`, **proved**) |
+| (133f) `∑ A_{2i} = 2^{n-k-parity}` | `WeightLP.parityEq` | linear equality | even/odd split, eqs. (120)–(122) (`two_mul_card_even`, **proved**) |
+| (133g) `b_single · A_1 = 0` | `WeightLP.single` | linear equality (when flag on) | H.3 / Lemma 8 (`single_flag_sound`, **proved**) |
 | (133h) `b_overlap · [∑_{1≤i≤min(2w-2,n)} A_i − (2n−2k−1)] ≥ 0` | `WeightLP.overlap` | linear inequality (when flag on) | H.4 overlap-graph connectivity; **needs a tensor-decomposition notion QECLean lacks** |
 | (130)–(137) choice of `y`, `parity`, `b_*` | `Admissible` + outer case split | **discrete, not LP** | enumerate finitely many LPs; infeasible for *all* admissible choices ⇒ no code |
 

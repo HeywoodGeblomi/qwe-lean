@@ -10,8 +10,9 @@ quantum codes*, arXiv:2601.19848:
    `k/n ≤ 1/4`. Stated; the main proof is admitted, with the strategy annotated.
    The final counting step and the tightness example are proved.
 2. **The weight-constrained enumerator LP** (App. G, H, Theorem 28). Every
-   constraint is encoded as a Lean `Prop`. The soundness theorem is admitted. The
-   Farkas-certificate infeasibility lemma is proved.
+   constraint is encoded as a Lean `Prop`. **Soundness is proved** (Gap 4):
+   `weightLP_feasible` (Theorem 28, flags off) and `single_flag_sound` (Lemma 8 /
+   App. H.3). The Farkas-certificate infeasibility lemma is proved.
 
 3. **Enumerator foundation (proved, no `sorry`)**: the trace-form ↔ counting-form
    bridges, distance ⇔ enumerators, `∑ A = 2^(n-k)`, `A ≤ B` (Gap 3), and the
@@ -38,8 +39,8 @@ Toolchain `leanprover/lean4:v4.36.0-rc2` (inherited from QECLean). Pinned deps:
 QECLean `47876ae4e0e204e850ae30993d12a3c22c6e4511`, mathlib
 `527b85abc1b6f08038d22339005d98d5233dc7e8` (transitively via QECLean).
 
-`lake build` is **green with `sorry` warnings only** (the 3 admitted lemmas listed
-below, all in held gaps 4, 5–6). There are no other errors, and the only build warnings in QWE files are
+`lake build` is **green with exactly one `sorry` warning**
+(`weight3_characterization`, held gaps 5–6). There are no other errors, and the only build warnings in QWE files are
 `declaration uses 'sorry'`.
 
 ## File tree
@@ -55,7 +56,10 @@ below, all in held gaps 4, 5–6). There are no other errors, and the only build
 | `QWE/Enumerator/Projector.lean` | **trace-form enumerators** `slA`, `slB`, `slSh` for any projector (Def. 6, eqs. 108–110); `codeProjector` from QECLean's `stabilizerSum`; **Gap 3 (trace)**: `slA_codeProjector`, `slB_codeProjector` | **all proved, no sorry** |
 | `QWE/Enumerator/MacWilliams.lean` | **Gap 1**: Krawtchouk character sum `charSum_weight`, integer form `enumB_mul_card`, `macWilliams` | **all proved, no sorry** |
 | `QWE/Enumerator/Shadow.lean` | **Gap 2**: Frobenius `re_trace_conjTranspose_mul_self_nonneg`, Pauli hermiticity `toMatrix_conjTranspose`, `slSh_nonneg`; parity rule `weight_parity_mulOp`, shadow character `shadowChar` (`shadowChar_mul`, `shadowCharSum_nonneg`), `shadow_sum_eq`, `shadow_nonneg` | **all proved, no sorry** |
-| `QWE/LP/Constraints.lean` | `StandardLP` (115b–e), `WeightLP` (133a–h), `growthBound`, `Admissible` (130–137); Theorem 28 (`weightLP_feasible`), `single_flag_sound`; `FarkasCert` + `FarkasCert.infeasible` | Farkas proved; 2 admitted |
+| `QWE/LP/Constraints.lean` | `StandardLP` (115b–e), `WeightLP` (133a–h), `growthBound`, `Admissible` (130–137); `FarkasCert` + `FarkasCert.infeasible` | **all proved, no sorry** |
+| `QWE/Generators/Basis.lean` | **Gap 4a**: symplectic vectors `sv`/`wtV`, growth-law count `growth_count` (eq. 119), weight-1 independence `e1_linearIndepOn`, `covering`, span counting `card_le_two_pow`, parity split `two_mul_card_even` / `all_even_of_generators` (eq. 120), layered basis `exists_layered_basis` (size `n-k`) | **all proved, no sorry** |
+| `QWE/Generators/Split.lean` | **Gap 4c**: qubit insertion hom `insHom`, deletion `delElt`, `single_flag_sound_succ` (Lemma 8 on `m+1` qubits) | **all proved, no sorry** |
+| `QWE/LP/Soundness.lean` | **Gap 4b**: `k_lt_n`, covering count `two_n_le`, `codeWeight_le_of_low_full`, **`weightLP_feasible`** (Theorem 28), **`single_flag_sound`** | **all proved, no sorry** |
 | `QWE/Weight3.lean` | **Theorem 12**: `weight3_characterization` (`d = 2 ∧ 4k ≤ n`), `weight3_rate` (`k/n ≤ 1/4` in `ℚ`), `weight3_of_param`; `lemma17_arith` | main theorem admitted; the rest proved |
 | `QWE/Examples/Code412.lean` | the paper's `[[4,1,2;3]]` code `⟨XXXI, IYYY, ZIZZ⟩` (Lemma 18) built with QECLean's decide route; distance 2 and weight-3 generators | **all proved, no sorry** |
 | `scripts/Axioms.lean` | `#print axioms` checks | — |
@@ -63,13 +67,12 @@ below, all in held gaps 4, 5–6). There are no other errors, and the only build
 | `lp-probe/` | standalone project on v4.33.1 requiring `leanprover/lp`, with one `by lp` goal | see "Dependencies" |
 | `qeclean-src/`, `notes-src/` | reference clone of QECLean and the paper text (reading only) | — |
 
-### Admitted (`sorry`) declarations: 3 in total, all in HELD gaps
+### Admitted (`sorry`) declarations: exactly 1, in a HELD gap
 
-* Gap 4: `weightLP_feasible`, `single_flag_sound` (Constraints.lean)
 * Gaps 5–6: `weight3_characterization` (Weight3.lean). `weight3_rate` and
   `weight3_of_param` are proved *from* it, so their axioms include `sorryAx`.
 
-No Gap 1 / 2 / 3 theorem depends on `sorryAx`.
+No Gap 1 / 2 / 3 / 4 theorem depends on `sorryAx`.
 
 ### Proved, with axioms ⊆ {propext, Classical.choice, Quot.sound}
 
@@ -88,6 +91,21 @@ Gap 1: `charSum_weight`, `enumB_mul_card`, `macWilliams`.
 Gap 2: `re_trace_conjTranspose_mul_self_nonneg`, `toMatrix_conjTranspose`,
 `slSh_nonneg`, `weight_parity_mulOp`, `shadowChar_mul`, `shadowCharSum_nonneg`,
 `shadow_sum_eq`, `shadow_nonneg`.
+
+Gap 4: `growth_count`, `e1_linearIndepOn`, `covering`, `card_le_two_pow`,
+`two_mul_card_even`, `all_even_of_generators`, `exists_layered_basis`, `k_lt_n`,
+`two_n_le`, `codeWeight_le_of_low_full`, `weightLP_feasible`, `single_flag_sound_succ`,
+`single_flag_sound`.
+
+How Gap 4 realises the paper's "weight-optimal generating set" (Def. 2 / Prop. 9):
+rather than formalizing the greedy ordering, `exists_layered_basis` extends (inside
+`S.sympImage ≅ 𝔽₂^{n-k}`) the weight-1 vectors to a basis `t₁` of the span of all
+weight-`< w` stabilizers, then extends `t₁` by weight-`w` vectors to a basis of the whole
+image. `y := |t₂|`, `parity := 1` iff `S` has an odd-weight element. This is exactly
+the data (117)–(122) use. `y ≥ max 1 (2n − (w−1)(n−k))` comes from the covering count
+`2n ≤ ∑_{v∈basis} wt v + #(weight-1 stabilizers)` (distance ≥ 2 forces every qubit to be
+hit twice unless a weight-1 stabilizer sits on it); with `k ≥ 1` this also rules out
+`w ≤ 2`. Neither theorem statement needed correcting.
 
 No `native_decide`. `decide +kernel` is used in `Code412`, following QECLean's
 own small-code files.
@@ -197,6 +215,8 @@ What is missing, hardest first:
    trace↔count bridges (`slA_codeProjector`, `slB_codeProjector`), which need
    Pauli trace orthogonality (QECLean has `trace_eq_zero_of_ne_identity`).
 4. **Generator theory for weight constraints** (`weightLP_feasible`, Theorem 12).
+   **CLOSED** (t49u pass, `Generators/Basis.lean`, `Generators/Split.lean`,
+   `LP/Soundness.lean`; also `single_flag_sound`). Original note:
    Needed: independent generating sets of size exactly `n − k` over the
    phase-free quotient `G/⟨iI⟩ ≅ 𝔽₂^{n-k}`, weight-optimal generating sets
    (paper Prop. 9: a greedy/matroid argument), the even/odd split of `G` (eq. 120),

@@ -36,8 +36,20 @@ open QWE
 #print axioms QWE.shadowCharSum_nonneg
 #print axioms QWE.shadow_sum_eq
 #print axioms QWE.shadow_nonneg
--- Held (expected sorryAx)
+-- Gap 4 (closed)
+#print axioms QWE.growth_count
+#print axioms QWE.e1_linearIndepOn
+#print axioms QWE.covering
+#print axioms QWE.card_le_two_pow
+#print axioms QWE.two_mul_card_even
+#print axioms QWE.all_even_of_generators
+#print axioms QWE.exists_layered_basis
+#print axioms QWE.k_lt_n
+#print axioms QWE.two_n_le
+#print axioms QWE.codeWeight_le_of_low_full
 #print axioms QWE.weightLP_feasible
+#print axioms QWE.single_flag_sound_succ
 #print axioms QWE.single_flag_sound
+-- Held (expected sorryAx)
 #print axioms QWE.weight3_characterization
 #print axioms QWE.weight3_rate
