@@ -1,0 +1,38 @@
+name = "QWE"
+version = "0.1.0"
+defaultTargets = ["QWE"]
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
+# QECLean: the real `Code[[n, k, d]]` = `StabilizerCodeWithDistance n k d`.
+# Pinned to the commit the scaffold was written against. QECLean pins mathlib
+# itself; we inherit that mathlib transitively (do NOT add a second mathlib
+# require with a different rev, or the cache hashes will miss).
+[[require]]
+name = "QEC"
+git = "https://github.com/QECLean/QECLean"
+rev = "47876ae4e0e204e850ae30993d12a3c22c6e4511"
+
+[[lean_lib]]
+name = "QWE"
+
+# ---------------------------------------------------------------------------
+# Architecture: solving is DECOUPLED from verification (Heywood, t47u).
+#
+# leanprover/lp pins leanprover/lean4:v4.33.1; QECLean pins v4.36.0-rc2. Lake
+# builds one workspace with one toolchain, so `LP` is deliberately NOT required
+# here and we do not try to unify the pins. Exact rational Farkas certificates
+# are generated externally (`lp-probe/` on v4.33.1, or a standalone script) and
+# emitted as plain `ℚ` data; this project checks them with the proved
+# `QWE.FarkasCert.infeasible` (pure Mathlib, no solver dependency).
+#
+# For reference only (not a dependency of this package):
+# leanprover/lp @ e87b229a42a0373e6750f5af17ec409787c42832 (used by lp-probe/).
+#
+# csdp-ffi: DROPPED (float-only SDP oracle; arXiv:2601.19848 needs no SDP).
+#
+# Sphere-Packing-Lean (Cohn–Elkies LP bound) pins v4.37.0-rc1 and is a
+# structural analog only (continuous Fourier/Schwartz), not reused code.
+# ---------------------------------------------------------------------------

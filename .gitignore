@@ -1,0 +1,6 @@
+.lake/
+lp-probe/.lake/
+qeclean-src/
+notes-src/paper.html
+*.log
+scratch/
