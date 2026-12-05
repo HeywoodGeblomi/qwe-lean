@@ -8,6 +8,9 @@ public import QWE.Enumerator.MacWilliams
 public import QWE.Enumerator.Shadow
 public import QWE.Enumerator.Projector
 public import QWE.LP.Constraints
+public import QWE.Generators.Basis
+public import QWE.Generators.Split
+public import QWE.LP.Soundness
 public import QWE.Weight3
 public import QWE.Examples.Code412
 
