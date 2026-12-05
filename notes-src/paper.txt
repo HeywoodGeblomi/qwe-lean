@@ -1,0 +1,1981 @@
+ 
+ Theory of low-weight quantum codes 
+ // Restore the saved color scheme preference, or
+ // enact the browser preference if "automatic", 
+ // without expecting DOM load to have completed.
+ //
+ // Also restore any saved readingmode and ToC display preferences.
+ function initializeReadingPreferences() {
+ let saved_theme = localStorage.getItem("ar5iv_theme") || "automatic";
+ if (saved_theme === "automatic") {
+ if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
+ saved_theme = "dark";
+ }
+ }
+ if (saved_theme == "dark") {
+ document.documentElement.setAttribute("data-theme", "dark");
+ } else {
+ document.documentElement.setAttribute("data-theme", "light");
+ }
+ const tocDisplay = localStorage.getItem('arxiv_html_paper_toc_display');
+ if (tocDisplay) {
+ document.documentElement.setAttribute("data-toc-display", tocDisplay);
+ }
+ const readingMode = localStorage.getItem('arxiv_html_paper_reading_mode');
+ if (readingMode) {
+ document.documentElement.setAttribute("data-reading-mode", readingMode);
+ }
+ }
+ // Run as soon as JS starts, to minimize repainting
+ initializeReadingPreferences();
+ /* Reading mode hides the chrome and the empty .arxiv-html-header marker: the pinned JS reads
+ the marker's display to know which way to toggle. The marker draws no box. */
+ .arxiv-html-header { display: contents; }
+ html[data-reading-mode="enabled"] :is(.arxiv-html-site-chrome, .arxiv-html-header, .ds-site-footer) { display: none; }
+ /* The paper controls' icons are blocks, so they sit centred (the pinned JS shows the theme
+ icon by making its span a block). */
+ .arxiv-html-site-chrome .ds-site-header-tools svg { display: block; width: 18px; height: 18px; flex-shrink: 0; fill: currentColor; }
+ /* ar5iv dims every image in dark mode and puts it on a white wash, for paper figures;
+ arXiv's own render as they are (the logo on the bar, the funder logos on their white
+ chips). Important: ar5iv's dark rules are unlayered, as specific as
+ :root:not([data-theme]) img:not(.ltx_no_dark_filter). */
+ :is(.ds-site-header, .ds-site-footer) img { filter: none !important; }
+ .ds-site-header img { background-color: transparent !important; }
+ /* Wide (the theme's 1280px): the theme lays the body out as a grid whose full-width top rows
+ were the band's and its sticky reader bar's. The band takes the first and scrolls away; the
+ header, the paper's bar (no site navigation, the paper's controls), takes the second and
+ stays in view, the one sticky bar, with the anchor clearance that requires (DESIGN-POLICIES).
+ The controls show their names. */
+ @media (min-width: 1280px) {
+ html { scroll-padding-top: 80px; }
+ .arxiv-html-site-chrome { display: contents; }
+ .arxiv-html-site-chrome > #ds-announcement { grid-area: announce; }
+ .arxiv-html-site-chrome > .ds-site-header { grid-area: header; position: sticky; top: 0; z-index: 3; }
+ .arxiv-html-site-chrome .tool-icon { display: none; }
+ }
+ /* Narrow: the header scrolls away, and the controls show icons (names kept for screen
+ readers; Why HTML? goes). The theme's contents panel is fixed below where its old sticky
+ bar was, and hidden only once the reader has closed it, so until then it is an invisible box
+ over the header and the paper: it shows only while open, under the chrome, in its place in
+ the page. The paper's footer (build logs, reporting instructions) keeps the text's side
+ inset; the theme gives it none, so it met the screen edges. */
+ @media (max-width: 1279px) {
+ .arxiv-html-site-chrome .tool-wide { display: none; }
+ .arxiv-html-site-chrome .tool-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+ html:not([data-toc-display="block"]) .ltx_page_navbar { display: none; }
+ .ltx_page_navbar { position: absolute; top: auto; }
+ .arxiv-html-footer { padding-inline: 1rem; }
+ }
+ Skip to main content 
+ Report GitHub Issue 
+ × 
+ Title: 
+ Content selection saved. Describe the issue below: 
+ Description: 
+ Submit without GitHub 
+ Submit in GitHub 
+ Why HTML? 
+ Report Issue 
+ Back to Abstract 
+ Download PDF 
+ Contents 
+ Reading mode 
+ Colour theme 
+ Abstract 
+ I Introduction 
+ II Optimal weight for stabilizer codes 
+ III Fundamental bounds on check weight 
+ IV Distance limitations at low weight 
+ V Bounds from linear programming 
+ VI Practical code architectures 
+ VII Finite-length low-weight constructions and bounds 
+ VIII Discussion 
+ References 
+ A Notations and auxiliary lemmas 
+ B Weight-optimal generating set 
+ C Computational complexity of calculating optimal weight 
+ D Proof of the basic bound in Theorem  in the main text 
+ E Stabilizer codes with weight $\leq 3$ 
+ F Check-weight bounds for distance at least three 
+ F.1 Generating bases and degree-two columns 
+ F.2 Stabilizer codes with distance at least three 
+ F.3 Stabilizer codes with distance at least four 
+ F.4 CSS codes 
+ G Weight enumerators and linear programming bounds 
+ H Linear constraints from weight 
+ H.1 Main constraints 
+ H.2 Stabilizer code constraint 
+ H.3 $A_{1}=0$ constraint 
+ H.4 Constraint imposed by generators’ overlap 
+ H.5 Summary 
+ I Finite-length lower bounds in the rate–distance plane 
+ J Low-weight code constructions 
+ K Lower bound for specific parameters 
+ L Pseudo code for calculating weight lower bound 
+ License: arXiv.org perpetual non-exclusive license
+arXiv:2601.19848v2 [quant-ph] 13 Sep 2026 
+ Theory of low-weight quantum codes 
+ Fuchuan Wei
+ Affiliation:  Yau Mathematical Sciences Center, Tsinghua University, Beijing 100084, China
+ Zhengyi Han
+ Affiliation:  Yau Mathematical Sciences Center, Tsinghua University, Beijing 100084, China
+ Austin Yubo He
+ Affiliation:  Yau Mathematical Sciences Center, Tsinghua University, Beijing 100084, China
+ Zimu Li
+ Affiliation:  Yau Mathematical Sciences Center, Tsinghua University, Beijing 100084, China
+ Zi-Wen Liu
+ Affiliation:  Yau Mathematical Sciences Center, Tsinghua University, Beijing 100084, China
+ Abstract 
+ Low check weight is a crucial code property for fault-tolerant quantum computing, which underlies the strong interest in quantum low-density parity-check (qLDPC) codes.
+Here, we initiate the theory of weight-constrained stabilizer codes from various foundational perspectives including the complexity of computing code weight and the explicit boundary of feasible low-weight codes in both theoretical and practical settings.
+We first prove that computing the optimal generator weight of a stabilizer code is $\mathsf{NP}$ -hard, motivating efficiently computable bounds.
+We derive analytical lower bounds on check weight in terms of code rate and distance, identifying the minimum weights needed for single-qubit error detection and correction, as well as the sharp distance and rate limits of weight-three error-detecting codes.
+Matching constructions show that these bounds are tight in several regimes.
+To establish refined finite-size constraints, we develop a linear programming framework based on quantum weight enumerators subject to generator-weight constraints, yielding exact optimal weights for all parameter combinations with $n\leq 9$ . Finally, we show that the same framework can incorporate architecture-dependent constraints, using the 127-qubit IBM Eagle chip as a concrete example.
+Our study brings the weight as a crucial parameter into coding theory and provides guidance for code design and utility in practical scenarios. 
+ I Introduction 
+ The transformative promise of quantum computing and various other technologies  [ 1 , 2 , 3 , 4 ] is tempered by a fundamental practical challenge: quantum systems and their manipulation are inherently susceptible to noise and errors, necessitating efficient fault tolerance schemes in order to realize scalable advantages in practice. 
+ Such fault tolerance is expected to be built on quantum error-correcting (QEC) codes  [ 5 , 6 , 7 , 8 ] , which protect logical quantum information by encoding it into a suitable larger Hilbert space, enabling physical errors to be detected and corrected.
+Stabilizer codes provide a canonical framework for QEC in which error correction is enabled by measuring certain parity-check (stabilizer) operators and applying recovery operations accordingly  [ 6 ] .
+While the code rate and distance are regarded as the most fundamental code parameters, check weight (i.e., the size of the nontrivial support of stabilizers) is a less studied property that is nonetheless particularly crucial in the fault tolerance context, as higher-weight checks generally require larger circuits and more ancilla resources, worsening experimental complexity and error propagation. 
+ The importance of low check weight has driven numerous research directions of substantial interest, including quantum low-density parity-check (qLDPC) codes  [ 9 , 10 ] , generalized coding schemes such as subsystem codes  [ 11 , 12 ] and dynamical codes  [ 13 , 14 ] , and weight reduction methods  [ 15 , 16 , 17 , 18 ] .
+In particular, qLDPC codes (i.e., stabilizer code families with asymptotically $O(1)$ weight and degree) with good connectivity are theoretically understood to offer a compelling route toward fault tolerance with low overhead  [ 9 , 10 , 19 , 20 , 21 ] and have garnered surging attention in QEC and fault tolerance.
+Remarkably, the implementation of general qLDPC codes aligns well with current experimental advances with e.g., the reconfigurable atom array platform  [ 22 ] , offering compelling prospects for highly efficient practical fault tolerance based on them. 
+ The study of qLDPC codes has largely focused on the theoretical setting where the asymptotic parameter scalings in the infinite-code-length limit is of interest (see e.g. Ref.  [ 10 ] for an early review and Refs.  [ 23 , 24 , 25 ] for recent breakthroughs achieving qLDPC code families with asymptotically optimal rate and distance).
+However, from a practical perspective, more relevant are explicit finite-size code parameters and constructions, the theory and optimization of which present markedly different problems with limited systematic understanding so far.
+Crucially, extending the rich results on code parameter bounds  [ 26 , 27 , 6 , 28 , 29 , 30 , 1 , 31 ] , the joint limits and achievability of weight and conventional code parameters remain little understood outside the asymptotic regime. 
+ To understand finite-size stabilizer codes under weight constraints, we first address the natural, fundamental question: what is the minimum check weight required to realize an $[\![n,k,d]\!]$ code?
+Formally, the weight of a stabilizer code is defined by the smallest possible maximum generator weight optimized over all generating sets of its stabilizer group $G$ .
+We denote the minimum weight for $[\![n,k,d]\!]$ stabilizer codes by $\mathrm{W}_{\!\mathrm{opt}}(n,k,d)$ .
+First, we prove that computing the stabilizer code weight is $\mathsf{NP}$ -hard and thus computationally intractable, motivating the development of provable or efficiently computable bounds.
+We establish a blocklength–weight tradeoff: for fixed $k\geq 1$ and $d\geq 2$ , the optimal check weight is nonincreasing with blocklength and eventually reaches $3$ for $d=2$ or $4$ for $d\geq 3$ .
+We then derive analytical lower bounds on check weight in terms of code rate and distance for arbitrary finite-length stabilizer codes, with stronger bounds for $d\geq 2$ , $d\geq 3$ , and $d\geq 4$ .
+For CSS codes, we derive a stronger bound and give matching constructions at distance three.
+At check weight at most $3$ , we establish the sharp limits $d=2$ and $k/n\leq 1/4$ for codes with $k\geq 1$ and $d\geq 2$ .
+Furthermore, we develop a linear-programming (LP) method based on quantum weight enumerators, extending standard LP feasibility conditions with new constraints from bounded-weight generators, including growth laws, overlap, and parity constraints.
+This yields an efficient algorithm to lower-bound $\mathrm{W}_{\!\mathrm{opt}}$ and gives exact optimal weights, with matching constructions, for all parameter triples with $n\leq 9$ .
+Finally, we show that our LP framework can be adapted to incorporate physical architectural constraints.
+Applying a natural check-placement rule to the connectivity graph of the 127-qubit IBM Eagle processor  [ 32 , 33 ] , our method certifies that check neighborhoods of radius $r\geq 5$ are necessary to realize a $[\![127,100,6]\!]$ stabilizer code. 
+ II Optimal weight for stabilizer codes 
+ Consider stabilizer quantum codes, which are uniquely defined by the +1-eigenspace of stabilizer groups given by $(-I)$ -free abelian subgroups of the multi-qubit Pauli group.
+As a standard notation, a stabilizer code has parameters $[\![n,k,d]\!]$ where $n,k$ are the numbers of physical and logical qubits respectively, and $d$ is the code distance.
+Of central interest in this work are weight parameters, which we now formally define. 
+ Definition 1 . 
+ For a stabilizer group $G$ , define 
+ $\mathrm{W}(G)\coloneqq\min_{\begin{subarray}{c}S\subset G\\
+\langle S\rangle=G\end{subarray}}\max_{s\in S}\mathrm{wt}(s),$ 
+ (1) 
+ (where $\mathrm{wt}(s)$ denotes the number of non-identity tensor factors in $s$ ), namely, the optimal maximum-generator-weight of $G$ among all possible choices of generating sets.
+For a parameter triple $(n,k,d)$ , define the optimal weight by 
+ $\mathrm{W}_{\!\mathrm{opt}}(n,k,d)\coloneqq\min_{\begin{subarray}{c}G\text{ defines an }[\![n,k,d]\!]\text{ code}\end{subarray}}\mathrm{W}(G).$ 
+ (2) 
+ If no $[\![n,k,d]\!]$ stabilizer code exists, we set
+ $\mathrm{W}_{\!\mathrm{opt}}(n,k,d)=\infty$ . 
+ An $[\![n,k,d]\!]$ stabilizer code is said to have parameters $[\![n,k,d;w]\!]$ if $w=\mathrm{W}(G)$ , where $G$ is its stabilizer group.
+Trivially, $\mathrm{W}_{\!\mathrm{opt}}(n,k,d)=1$ when $d=1$ or $k=0$ ; henceforth, we focus on the nontrivial regime $k\geq 1$ and $d\geq 2$ . 
+ A fundamental question is the computational complexity of the weight parameter.
+Computing $\mathrm{W}(G)$ resembles an integer program, suggesting $\mathsf{NP}$ -hardness.
+Indeed, we prove (formal proof presented in Appendix  C ): 
+ Theorem 1 . 
+ The computation of $\mathrm{W}(G)$ is $\mathsf{NP}$ -hard. 
+ The $\mathsf{NP}$ -hardness of computing $\mathrm{W}(G)$ also suggests that determining $\mathrm{W}_{\!\mathrm{opt}}(n,k,d)$ is generally hard to compute, since it involves minimizing $\mathrm{W}(G)$ over all $[\![n,k,d]\!]$ stabilizer codes.
+Consequently, to probe the value of $\mathrm{W}_{\!\mathrm{opt}}$ , it is essential to develop both upper bounds (via explicit code constructions) and lower bounds (as we do in this work) for it. 
+ Using the theoretical and LP bounds derived in the following sections, we obtain Algorithm  1 (in Appendix  L ), which runs in time $\mathrm{poly}(N)$ and outputs lower bounds $\mathrm{W}_{\!\mathrm{LB}}(n,k,d)\leq\mathrm{W}_{\!\mathrm{opt}}(n,k,d)$ for all parameter triples with $n\leq N$ .
+Table  1 and Table  2 in Sec.  VII summarize our results for $\mathrm{W}_{\!\mathrm{opt}}(n,k,d)$ for $n\leq 12$ , where for $n\leq 9$ we obtain the exact values. 
+ To achieve some target $(k,d)$ , one must choose a blocklength $n$ and a set of stabilizer checks.
+As $n$ increases, it is often possible to realize the same $(k,d)$ with smaller check weight, reflecting a tradeoff between code efficiency and weight.
+Typically, higher-weight checks incur larger measurement overhead (e.g., more ancillas and/or deeper circuits).
+This raises a natural question: as $n$ grows, what is the minimum check weight required?
+We prove the following theorem. 
+ Theorem 2 . 
+ For any $k\geq 1$ , we have: 
+ (i) 
+ $\mathrm{W}_{\!\mathrm{opt}}(n^{\prime},k,d)\leq\mathrm{W}_{\!\mathrm{opt}}(n,k,d)$ for $n^{\prime}\geq n$ . 
+ (ii) 
+ $\min_{n\geq 1}\mathrm{W}_{\!\mathrm{opt}}(n,k,2)=3$ . 
+ (iii) 
+ For $d\geq 3$ , $\min_{n\geq 1}\mathrm{W}_{\!\mathrm{opt}}(n,k,d)=4$ . 
+ Proof. 
+ (i)
+For any $[\![n,k,d;w]\!]$ code we can add $n^{\prime}-n$ qubits with 1-qubit $Z$ -checks on them to get a $[\![n^{\prime},k,d;w]\!]$ code. 
+ (ii)
+By Theorem  4 , for any code with $k\geq 1,d\geq 2$ , the maximum weight $\geq 3$ . There exists a $[\![4,1,2;3]\!]$ code defined by stabilizer group $\langle XXXI,IYYY,ZIZZ\rangle$ . For any $k$ , the tensor product of $k$ copies of this code would be a construction. 
+ (iii)
+For $d\geq 3$ , the rotated surface code  [ 34 ] on $d\times d$ lattice has parameters $[\![d^{2},1,d;4]\!]$ .
+The tensor product of $k$ copies of this code has parameters $[\![kd^{2},k,d;4]\!]$ . By Theorem  5 , weight-3 codes could not have distance $\geq 3$ .
+∎ 
+ To illustrate how the optimal weight decreases and finally reaches the limit of $3$ or $4$ guaranteed by the above theorem, consider the following two choices of $(k,d)$ .
+For $(k,d)=(5,2)$ , we have 
+ $\operatorname{W}_{\!\operatorname{opt}}(n,5,2)=\begin{cases}\infty,&n\leq 7,\\
+6,&n=8,\\
+5,&n=9,\\
+4,&10\leq n\leq 19,\\
+3,&n\geq 20,\end{cases}$ 
+ (3) 
+ whereas for $(k,d)=(3,3)$ , 
+ $\operatorname{W}_{\!\operatorname{opt}}(n,3,3)=\begin{cases}\infty,&n\leq 7,\\
+6,&n=8,\\
+5,&n=9,\\
+4,&n\geq 15.\end{cases}$ 
+ (4) 
+ Average generator weight 
+ While we primarily focus on the maximum generator weight in this paper, the average generator weight is also practically important.
+For a nontrivial stabilizer group $G$ , we minimize the average weight over independent generating sets and define 
+ $\displaystyle\mathrm{W}^{\mathrm{avg}}(G)$ 
+ $\displaystyle\coloneqq\min_{\begin{subarray}{c}S\subset G,\ \langle S\rangle=G,\\
+|S|=\log_{2}|G|\end{subarray}}\frac{1}{|S|}\sum_{s\in S}\mathrm{wt}(s),$ 
+ (5) 
+ $\displaystyle\mathrm{W}_{\!\mathrm{opt}}^{\mathrm{avg}}(n,k,d)$ 
+ $\displaystyle\coloneqq\min_{G\text{ has parameters }[\![n,k,d]\!]}\mathrm{W}^{\mathrm{avg}}(G).$ 
+ (6) 
+ Remarkably, $\mathrm{W}$ and $\mathrm{W}^{\mathrm{avg}}$ can be optimized simultaneously, through a “weight-optimal” generating set: 
+ Definition 2 . 
+ Let $G$ be a stabilizer group with $\left|G\right|=2^{r}$ .
+Let $S=\{g_{1},\cdots,g_{r}\}\subset G$ be a generating set ordered so that
+ $\mathrm{wt}(g_{1})\leq\cdots\leq\mathrm{wt}(g_{r})$ .
+We say that $S$ is weight-optimal 1 1 
+ 1 
+ For every stabilizer group, there exists a weight-optimal generating set; see Appendix  B .
+Any two weight-optimal generating sets $\{g_{1}^{(1)},\cdots,g_{r}^{(1)}\}$ and $\{g_{1}^{(2)},\cdots,g_{r}^{(2)}\}$ of $G$ satisfy $\mathrm{wt}(g_{i}^{(1)})=\mathrm{wt}(g_{i}^{(2)})$ , for all $i\in[r]$ .
+By Theorem  1 , finding a weight-optimal generating set is also $\mathsf{NP}$ -hard, since it directly yields $\mathrm{W}(G)$ . if, for every generating set
+ $\{h_{1},\cdots,h_{r}\}\subset G$ of $G$ ordered so that $\mathrm{wt}(h_{1})\leq\cdots\leq\mathrm{wt}(h_{r})$ , one has 
+ $\mathrm{wt}(g_{i})\leq\mathrm{wt}(h_{i}),\quad i=1,\cdots,r.$ 
+ (7) 
+ Proposition 3 . 
+ Let $S$ be a weight-optimal generating set of a stabilizer group $G$ , then the maximum and average weight of $S$ simultaneously attain the optimal value. That is, $\max_{s\in S}\mathrm{wt}(s)=\mathrm{W}(G)$ and $\frac{1}{|S|}\sum_{s\in S}\mathrm{wt}(s)=\mathrm{W}^{\mathrm{avg}}(G)$ . 
+ However, for a target parameter $[\![n,k,d]\!]$ , optimizing the maximum weight $\mathrm{W}_{\!\mathrm{opt}}$ does not necessarily optimize the average weight $\mathrm{W}_{\!\mathrm{opt}}^{\mathrm{avg}}$ (and vice versa), so these two objectives can be in tension.
+We illustrate this mismatch for $[\![4,1,2]\!]$ codes.
+Consider two stabilizer groups 
+ $\displaystyle G_{1}=$ 
+ $\displaystyle\;\langle XXXI,IYYY,ZIZZ\rangle,$ 
+ (8) 
+ $\displaystyle G_{2}=$ 
+ $\displaystyle\;\langle ZZII,IIZZ,XXXX\rangle,$ 
+ (9) 
+ they form two $[\![4,1,2]\!]$ codes.
+ $\mathrm{W}_{\!\mathrm{opt}}(4,1,2)=3$ is achieved on $G_{1}$ , $\mathrm{W}_{\!\mathrm{opt}}^{\mathrm{avg}}(4,1,2)=8/3$ is achieved on $G_{2}$ . Yet we have 
+ $\displaystyle\mathrm{W}(G_{1})=3$ 
+ $\displaystyle<4=\mathrm{W}(G_{2}),$ 
+ (10) 
+ $\displaystyle\mathrm{W}^{\mathrm{avg}}(G_{1})=3$ 
+ $\displaystyle>8/3=\mathrm{W}^{\mathrm{avg}}(G_{2}),$ 
+ (11) 
+ and the optimal value for $\mathrm{W}_{\!\mathrm{opt}}$ and $\mathrm{W}_{\!\mathrm{opt}}^{\mathrm{avg}}$ cannot be obtained on the same stabilizer group. 
+ III Fundamental bounds on check weight 
+ We derive lower bounds on check weight in terms of code rate and distance.
+These bounds are also helpful in reducing the computational cost of the LP bounds below, as they allow us to exclude theoretically forbidden parameter sets $[\![n,k,d;w]\!]$ without solving the LP. 
+ For CSS codes, define $\mathrm{W}_{\!\mathrm{opt}}^{\mathrm{CSS}}(n,k,d)$ as the minimum of $\mathrm{W}(G)$ over all CSS stabilizer groups $G$ defining an $[\![n,k,d]\!]$ code. In Appendices  D – F , we prove: 
+ Theorem 4 (Lower bounds on check weight) . 
+ For any integers $n>k\geq 1$ , the optimal check weight satisfies 
+ $\displaystyle\mathrm{W}_{\!\mathrm{opt}}(n,k,d)$ 
+ $\displaystyle\geq\left\lceil\frac{2n}{n-k}\right\rceil,\quad\text{for }d\geq 2,$ 
+ (12) 
+ $\displaystyle\mathrm{W}_{\!\mathrm{opt}}(n,k,d)$ 
+ $\displaystyle\geq\max\!\left\{4,\left\lceil\frac{11n+k+1}{4(n-k)}\right\rceil\right\},\quad\text{for }d\geq 3,$ 
+ (13) 
+ $\displaystyle\mathrm{W}_{\!\mathrm{opt}}(n,k,d)$ 
+ $\displaystyle\geq\max\!\left\{4,\left\lceil\frac{3n}{n-k}\right\rceil\right\},\quad\text{for }d\geq 4.$ 
+ (14) 
+ For CSS codes with $d\geq 3$ , 
+ $\mathrm{W}_{\!\mathrm{opt}}^{\mathrm{CSS}}(n,k,d)\geq\left\lceil\frac{3n+k}{n-k}\right\rceil.$ 
+ (15) 
+ The corresponding rate bounds are illustrated in Fig.  1 . 
+ Figure 1: Rate bounds from Theorem  4 .
+Curves show upper bounds on $k/n$ as functions of check weight $w$ .
+The general $d\geq 3$ curve omits the $O(1/n)$ finite-length correction.
+Filled diamonds mark complete-graph CSS codes attaining the CSS bound. 
+ To see ( 12 ), note that when $d\geq 2$ , every effective qubit used to encode logical information must be covered by at least two stabilizer generators with distinct Paulis on it, requiring $w(n-k)\geq 2n$ .
+As an immediate example, for $m\geq 2$ , a $[\![2m,2m-2,2]\!]$ code must have maximum generator weight $\geq 2m$ . Consequently, the code with stabilizer group $\langle X^{\otimes 2m},\,Z^{\otimes 2m}\rangle$ is optimal.
+The bound ( 13 ) follows by refining the incidence count using commutation and the fact that, for $d\geq 3$ , any weight- $2$ Pauli commuting with all checks must be a stabilizer.
+Counting these stabilizers constrains the number of qubits covered by only two checks.
+For $d\geq 4$ , weight- $3$ commuting Paulis must also be stabilizers, strengthening the count to give ( 14 ).
+For CSS codes, counting the $X$ - and $Z$ -check incidences separately yields the stronger bound ( 15 ).
+The CSS bound ( 15 ) is attained for every integer $w\geq 4$ by $[\![w(w+1)/2,w(w-3)/2,3;w]\!]$ codes, constructed from self-dual cellular embeddings of complete graphs  [ 35 , 36 ] .
+Appendix  F gives the construction and verifies its parameters and optimality. 
+ For $k\geq 1$ and $d\geq 2$ , ( 12 ) implies that the maximum generator weight is at least $3$ , that is, any weight $<3$ code is trivial.
+We now focus on codes attaining this minimum.
+Commutation restricts the overlaps of weight- $3$ checks, ruling out distance $d\geq 3$ for codes with $k\geq 1$ .
+To bound the rate, we remove fixed one-qubit factors and count the incidences between independent checks and the remaining qubits.
+Each remaining qubit is covered by at least two checks, and every weight- $3$ check contains a qubit covered by at least three checks.
+These constraints give $n\geq 4k$ .
+The complete proof of the following theorem is given in Appendix  E . 
+ Theorem 5 . 
+ Suppose $k\geq 1$ , $d\geq 2$ .
+If there exists an $[\![n,k,d;3]\!]$ code, then $d=2$ and $k/n\leq 1/4$ . 
+ Consequently, if $d=2$ and $k/n>1/4$ , then $\mathrm{W}_{\!\mathrm{opt}}(n,k,d)\geq 4$ .
+For distance $2$ with $k/n\leq 1/4$ , the $k$ -fold tensor product of the $[\![4,1,2;3]\!]$ block, padded by $n-4k$ trivial qubits, gives an $[\![n,k,2;3]\!]$ code and hence attains $\mathrm{W}_{\!\mathrm{opt}}(n,k,2)=3$ .
+The $[\![5,1,3]\!]$ perfect code and the 2D toric code provide weight- $4$ examples saturating the weight- $4$ floor for $d\geq 3$ . 
+ IV Distance limitations at low weight 
+ Larger check weight generally allows larger distance.
+The very low-weight regime is rigid: $w\leq 2$ forces $d=1$ , and $w=3$ gives $d\leq 2$ by Theorem  5 .
+At the positive end, good qLDPC codes are known with check weight $6$ , via recent layer-code weight reduction applied to existing good CSS qLDPC families  [ 37 , 24 , 38 ] .
+This leaves a narrow gap at $w=4,5$ .
+For weight- $4$ and weight- $5$ codes, Theorem  4 gives asymptotic rate ceilings of $5/17$ and $3/7$ for $d\geq 3$ , tightening to $1/4$ and $2/5$ for $d\geq 4$ , respectively.
+The case $w=5$ is subtle: coning and related weight-reduction approaches  [ 15 , 16 , 39 ] suggest a possible route to this regime.
+For weight- $4$ codes, growing distance is possible, but we conjecture that every $[\![n,k,d;4]\!]$ code satisfies the square-root barrier $d=O(\sqrt{n})$ .
+This conjectured barrier is tight for standard weight- $4$ product-type examples, including hypergraph-product codes and the toric code, which achieve $d=\Theta(\sqrt{n})$   [ 40 , 41 , 42 , 43 ] .
+All currently established constructions that surpass the square-root distance barrier rely on higher-dimensional expander or product structure with check weight exceeding $4$   [ 44 , 37 , 45 , 23 , 24 , 25 , 46 ] , providing evidence for the conjecture. 
+ V Bounds from linear programming 
+ Weight enumerators provide a convenient way to examine the weight structure of codes  [ 31 ] .
+Here we demonstrate how to apply LP methods based on enumerators to the weight-constrained situation so as to systematically produce refined code parameter bounds especially in the finite-size regime. 
+ Given a quantum code defined by projector $\Pi$ onto a rank- $K$ space ( $K=2^{k}$ for stabilizer codes), define the weight enumerators $A_{0},\cdots,A_{n}$ by (up to normalization) summing the squared overlaps $\left|\Tr(P\Pi)\right|^{2}$ over all weight- $j$ Pauli operators $P\in\{I,X,Y,Z\}^{\otimes n}$ .
+Intuitively, $A_{j}$ measures how strongly the code space “correlates” with weight- $j$ Paulis, and for stabilizer codes it reduces to a counting function  [ 31 ] : 
+ $A_{j}=\left|\{g\in G:\mathrm{wt}(g)=j\}\right|.$ 
+ (16) 
+ Two related distributions, dual enumerators $B_{j}$ and shadow enumerators $Sh_{j}$ , encode further positivity constraints and dual information. 
+ These quantities are related: the quantum MacWilliams identity relates $\vec{B}$ and $\vec{A}$ through a Krawtchouk matrix (a fixed $(n+1)\times(n+1)$ matrix $M$ )  [ 47 ] , and similarly $\vec{Sh}$ can be obtained from $\vec{A}$ via a signed Krawtchouk matrix $\widetilde{M}$   [ 48 , 49 ] .
+Importantly, the distance $d$ is characterized by the condition $A_{j}=B_{j}$ for all $j<d$   [ 31 ] .
+Consequently, the existence of such a quantum code indicates the feasibility of an efficiently solvable linear program in the variables $A_{0},\cdots,A_{n}$ with constraints: i) $A_{0}=B_{0}=1$ , ii) $B_{j}\geq A_{j}\geq 0$ , iii) $A_{j}=B_{j}$ for $j<d$ , and iv) $Sh_{j}\geq 0$ .
+Infeasibility of this LP certifies that no such code exists.
+See Appendix  G for more detailed information. 
+ We now incorporate the weight parameter.
+If an $[\![n,k,d;w]\!]$ stabilizer code exists, then one can derive additional linear constraints by linking $w$ to the weights of stabilizer-group elements, as captured by $A_{j}$ .
+A key observation is that low-weight generators force many stabilizer elements to have small weight.
+Since there are $n-k$ independent generators of weight at most $w$ , ( 16 ) implies $\sum_{j=1}^{w}A_{j}\geq n-k$ ; Moreover, the product of any two generators has weight at most $2w$ , hence $\sum_{i=1}^{2w}A_{i}\geq(n-k)+\binom{n-k}{2}$ . More generally, for each $C=1,\cdots,\lfloor n/w\rfloor$ we obtain 
+ $\sum_{i=1}^{Cw}A_{i}\geq\sum_{c=1}^{C}\binom{n-k}{c}.$ 
+ (17) 
+ These cumulative lower bounds provide a coarse “growth law” for the weights of stabilizer-group elements. 
+ In Appendix  H we sharpen these constraints in several directions. First, we track how many generators attain the maximal weight $w$ , which yields additional lower/upper bounds on $A_{w}$ and $\sum_{j<w}A_{j}$ , as well as tighter cumulative lower bounds.
+Second, for certain parameter candidates $[\![n,k,d;w]\!]$ , the code cannot decompose as a tensor product of smaller codes (which is computationally efficient to identify); hence, $A_{1}=0$ , and its generators need to have more overlap to be “connected”.
+Finally, we incorporate parity constraints valid for stabilizer codes: in any stabilizer group, either all elements have even weight, or even/odd weights are balanced.
+These refinements make the resulting LP bounds substantially tighter in practice.
+We organize these constraints into the pseudocode in Algorithm  1 in Appendix  L . Using this procedure, we can generate in $\mathrm{poly}(N)$ time lower bounds $\mathrm{W}_{\!\mathrm{LB}}(n,k,d)$ for $\mathrm{W}_{\!\mathrm{opt}}(n,k,d)$ for all $n\leq N$ . 
+ Theorem 6 (No-go criteria from LP family (informal)) . 
+ If an $[\![n,k,d;w]\!]$ stabilizer code exists, then its weight enumerators $(A_{0},\cdots,A_{n})$ must satisfy the standard LP constraints for $[\![n,k,d]\!]$ codes, together with the additional weight-induced constraints summarized in Appendix  H , under “Summary” (for some admissible choice of auxiliary discrete parameters). 
+ Consequently, if the weight-induced constraints cannot be satisfied for all admissible choices of parameters, then no $[\![n,k,d;w]\!]$ stabilizer code can exist. See Appendix  H for the formal version of Theorem 6 . 
+ This method leads to lower bounds for $\mathrm{W}_{\!\mathrm{opt}}$ in Table  1 ( $n\leq 9$ ) and Table  2 ( $10\leq n\leq 12$ ). In Table  1 , all lower bounds match the corresponding upper bounds and are thus tight.
+In Table  2 , an entry of the form $a$ – $b$ means that our lower and upper bounds currently satisfy $a\leq\mathrm{W}_{\!\mathrm{opt}}(n,k,d)\leq b$ .
+We solved the LPs in Mathematica  [ 50 ] using exact (rational) arithmetic, thereby avoiding floating-point round-off errors. 
+ VI Practical code architectures 
+ While we have so far focused on general bounds, actual experimental setups or architectures most likely give rise to more specific connectivity constraints, such as geometric locality, on the check configuration. This clearly motivates the study of situations subject to such more refined conditions. 
+ Figure 2: Qubit layout of the IBM Eagle chip. With checks centered at the 27 qubits colored in orange, our LP lower bound implies that radius $r\geq 5$ is required to achieve a $[\![127,100,6]\!]$ code. The three shaded areas show the radius-5 neighborhoods of qubits 0, 62, and 83. 
+ As a representative practical example, consider the IBM 127-qubit “ Eagle ” chip  [ 32 , 33 ] , whose qubit connectivity graph is shown in Fig.  2 . We “evenly” place Pauli check operators according to the hardware layout as follows: on each of the 27 qubits colored orange in Fig.  2 , we assign a check supported within the radius- $r$ neighborhood of that qubit in the connectivity graph. 
+ To illustrate our architecture-dependent analysis, consider the
+natural case $(n,k)=(127,100)$ , for which stabilizer codes with distance $d=6$ are known to exist  [ 51 ] .
+Now the question is the following: under the above check-placement rule, what radius $r$ is necessary to realize a $[\![127,100,6]\!]$ stabilizer code on the Eagle chip? 
+ We can use LP to lower bound $r$ .
+Without exploiting the geometric information of check locations, imposing the coarse constraint $\sum_{i=1}^{Cw}A_{i}\geq\sum_{c=1}^{C}\binom{n-k}{c}$ yields a lower bound of $13$ on the maximum stabilizer weight.
+Since the central checks reach weight $13$ at radius $r=3$ , this baseline bound gives $r\geq 3$ . 
+ Now taking the hardware layout into account, we can strengthen the LP constraints and obtain the improved bound 
+ $r\geq 5.$ 
+ (18) 
+ The key insight is that the prescribed geometry allows us to derive much sharper upper bounds on the weights of products of checks by accounting for overlaps of their supports. For instance, radius- $5$ neighborhoods of the qubits 62 (purple) and 83 (green) overlap substantially, so the product of the corresponding checks satisfies $\mathrm{wt}(g_{62}g_{83})\leq\mathrm{ub}(g_{62}g_{83})\coloneqq 2\times 31-\#\mathrm{overlap}=45$ , which is significantly better than the structure-agnostic bound $62$ .
+Generally, by enumerating the support-union upper bounds $\mathrm{ub}(g)$ for all elements $g\in G$ generated by these 27 checks (taking overlaps into account), we obtain, for every $M=0,1,\cdots,n$ , the cumulative constraints 
+ $\sum\nolimits_{i\leq M}A_{i}\geq\#\{g\in G:\mathrm{ub}(g)\leq M\}.$ 
+ (19) 
+ After adding these constraints, the resulting LP remains infeasible for $r\leq 4$ , and becomes feasible at $r=5$ . 
+ VII Finite-length low-weight constructions and bounds 
+ $\mathbf{n=4}$ 
+ $d=2$ 
+ $k=1$ 
+ 3 
+ $k=2$ 
+ 4 
+ $\mathbf{n=5}$ 
+ $d=2$ 
+ $d=3$ 
+ $k=1$ 
+ 3 
+ 4 
+ $k=2$ 
+ 4 
+ $\infty$ 
+ $\mathbf{n=6}$ 
+ $d=2$ 
+ $d=3$ 
+ $k=1$ 
+ 3 
+ 4 
+ $k=2$ 
+ 4 
+ $\infty$ 
+ $k=3$ 
+ 4 
+ $\infty$ 
+ $k=4$ 
+ 6 
+ $\infty$ 
+ $\mathbf{n=7}$ 
+ $d=2$ 
+ $d=3$ 
+ $k=1$ 
+ 3 
+ 4 
+ $k=2$ 
+ 4 
+ $\infty$ 
+ $k=3$ 
+ 4 
+ $\infty$ 
+ $k=4$ 
+ 6 
+ $\infty$ 
+ $\mathbf{n=8}$ 
+ $d=2$ 
+ $d=3$ 
+ $k=1$ 
+ 3 
+ 4 
+ $k=2$ 
+ 3 
+ 4 
+ $k=3$ 
+ 4 
+ 6 
+ $k=4$ 
+ 4 
+ $\infty$ 
+ $k=5$ 
+ 6 
+ $\infty$ 
+ $k=6$ 
+ 8 
+ $\infty$ 
+ $\mathbf{n=9}$ 
+ $d=2$ 
+ $d=3$ 
+ $k=1$ 
+ 3 
+ 4 
+ $k=2$ 
+ 3 
+ 4 
+ $k=3$ 
+ 4 
+ 5 
+ $k=4$ 
+ 4 
+ $\infty$ 
+ $k=5$ 
+ 5 
+ $\infty$ 
+ $k=6$ 
+ 7 
+ $\infty$ 
+ Table 1: The value of $\mathrm{W}_{\!\mathrm{opt}}(n,k,d)$ for all codes with $n\leq 9$ . Lower bounds are obtained via Algorithm  1 in Appendix  L . Constructions achieving these bounds (i.e., weight-optimal codes) are provided in Appendix  J . The cases $10\leq n\leq 12$ are listed separately in Table  2 . 
+ $\mathbf{n=10}$ 
+ $d=2$ 
+ $d=3$ 
+ $d=4$ 
+ $k=1$ 
+ 3 
+ 4 
+ 4 - 6 
+ $k=2$ 
+ 3 
+ 4 
+ 5 - 6 
+ $k=3$ 
+ 4 
+ 5 
+ $\infty$ 
+ $k=4$ 
+ 4 
+ 6 - 7 
+ $\infty$ 
+ $k=5$ 
+ 4 
+ $\infty$ 
+ $\infty$ 
+ $k=6$ 
+ 6 
+ $\infty$ 
+ $\infty$ 
+ $k=7$ 
+ 7 
+ $\infty$ 
+ $\infty$ 
+ $k=8$ 
+ 10 
+ $\infty$ 
+ $\infty$ 
+ $\mathbf{n=11}$ 
+ $d=2$ 
+ $d=3$ 
+ $d=4$ 
+ $d=5$ 
+ $k=1$ 
+ 3 
+ 4 
+ 4 - 6 
+ 6 
+ $k=2$ 
+ 3 
+ 4 
+ 4 - 6 
+ $\infty$ 
+ $k=3$ 
+ 4 
+ 4 - 5 
+ $\infty$ 
+ $\infty$ 
+ $k=4$ 
+ 4 
+ 5 - 7 
+ $\infty$ 
+ $\infty$ 
+ $k=5$ 
+ 4 
+ 6 - 8 
+ $\infty$ 
+ $\infty$ 
+ $k=6$ 
+ 5 
+ $\infty$ 
+ $\infty$ 
+ $\infty$ 
+ $k=7$ 
+ 6 
+ $\infty$ 
+ $\infty$ 
+ $\infty$ 
+ $k=8$ 
+ 8 
+ $\infty$ 
+ $\infty$ 
+ $\infty$ 
+ $\mathbf{n=12}$ 
+ $d=2$ 
+ $d=3$ 
+ $d=4$ 
+ $d=5$ 
+ $k=1$ 
+ 3 
+ 4 
+ 4 - 6 
+ 6 
+ $k=2$ 
+ 3 
+ 4 
+ 4 - 6 
+ $\infty$ 
+ $k=3$ 
+ 3 
+ 4 - 5 
+ 6 - 8 
+ $\infty$ 
+ $k=4$ 
+ 4 
+ 5 - 7 
+ 7 - 8 
+ $\infty$ 
+ $k=5$ 
+ 4 
+ 6 - 8 
+ $\infty$ 
+ $\infty$ 
+ $k=6$ 
+ 4 
+ 8 - 10 
+ $\infty$ 
+ $\infty$ 
+ $k=7$ 
+ 6 
+ $\infty$ 
+ $\infty$ 
+ $\infty$ 
+ $k=8$ 
+ 6 
+ $\infty$ 
+ $\infty$ 
+ $\infty$ 
+ $k=9$ 
+ 8 
+ $\infty$ 
+ $\infty$ 
+ $\infty$ 
+ $k=10$ 
+ 12 
+ $\infty$ 
+ $\infty$ 
+ $\infty$ 
+ Table 2: The values of $\mathrm{W}_{\!\mathrm{opt}}(n,k,d)$ for $n=10,11,12$ .
+Theorem  4 yields the lower bounds $\mathrm{W}_{\!\mathrm{opt}}(10,3,3)\geq 5$ and $\mathrm{W}_{\!\mathrm{opt}}(12,4,3)\geq 5$ . The lower bound $\mathrm{W}_{\!\mathrm{opt}}(12,7,2)\geq 6$ follows from the dedicated argument in Appendix  K , while all remaining lower bounds on $\mathrm{W}_{\!\mathrm{opt}}$ are obtained via Algorithm  1 in Appendix  L . 
+ Figure 3: Parallel-coordinate comparison of our lower bounds with explicit finite-length stabilizer code constructions both from the literature and discovered by our reinforcement learning-based code design algorithms, at different weights $w$ . Each polyline represents an $(n,k,d)$ triple. Gray lines illustrate lower-bound data, while colored lines represent explicit constructions, with color indicating the block length $n$ . 
+ To complement our lower bounds on $\mathrm{W}_{\!\mathrm{opt}}(n,k,d)$ , we collect representative finite-length stabilizer codes with low check weight both found in the literature  [ 52 , 53 , 54 , 55 , 56 , 57 , 27 , 6 , 58 , 59 , 51 , 60 , 61 , 62 , 63 , 5 , 64 , 65 , 66 , 67 , 68 , 69 , 70 , 71 , 72 , 73 , 74 , 75 , 76 , 77 , 78 , 79 , 80 , 81 , 82 , 83 , 84 , 85 , 86 , 87 , 88 , 89 , 90 ] as well as improved new examples obtained using our reinforcement learning-based code discovery scheme  [ 18 ] .
+Together, the construction data and lower bounds bracket $\mathrm{W}_{\!\mathrm{opt}}(n,k,d)$ . 
+ We collectively illustrate the parameters of these state-of-the-art explicit constructions and our lower-bound data for different weights in Fig.  3 . At comparable block lengths, larger $k$ is generally associated with smaller $d$ , revealing a clear rate–distance tradeoff at fixed check weight. Within the finite-size data, increasing $w$ expands the accessible parameter region primarily toward larger $k$ , whereas the range of $d$ grows more modestly, showing that the check weight affects the rate more than the distance. The low-weight cases $w=4$ and $w=5$ consequently show the narrowest construction coverage.
+Also, the discrepancy between the colored constructions and the gray lower-bound data is most pronounced for simultaneously large $k$ and $d$ , highlighting this regime as the principal target for improved constructions. 
+ A complementary rate–relative-distance representation of the finite-length lower-bound data is provided in Appendix  I . 
+ VIII Discussion 
+ Motivated by pressing theoretical questions and experimental needs in QEC and fault tolerance, we formulated and explored the theory of stabilizer codes under explicit check weight constraints. As our main contributions, we developed a variety of fundamental results concerning the weight parameter of stabilizer codes, addressing its computational hardness and integrating it into the theory of code parameter interplay to establish a systematic understanding of both the efficiency and limitations of low-weight codes. 
+ Several problems are interesting directions for further study. Some entries in the parameter-bound tables are still unmatched, calling for stronger lower-bound methods, such as SDP relaxations  [ 91 ] , as well as improved explicit constructions. Another interesting direction is to investigate the average generator weight, particularly the observed tension between optimizing maximum and average weight. Finally, the framework can be extended to additional practical constraints, such as hardware connectivity, qubit degree, locality, and syndrome extraction, and specialized to structured code families such as HGP and other product-code constructions. 
+ A broader long-term goal is to incorporate even more code properties—including logical operations, decoding features, check soundness and energy barriers—into the picture. Furthermore, extending the questions and methods here to more general dynamical and spacetime code settings is expected to be valuable. These efforts would offer more comprehensive insights and guidance for both the theoretical and experimental developments in quantum coding and fault tolerance. 
+ Acknowledgements 
+ We thank Kun Fang, Yuguo Shao, and Bochen Tan for valuable discussion.
+F.W. is supported by the Shuimu Tsinghua Scholar Program.
+Z.H., Z.L., Z.-W.L. are supported in part by NSFC under Grant No. 12475023, Dushi Program, and startup funding from YMSC. 
+ Note added. 
+While finalizing this work, we noticed an excellent concurrent paper by Wang et al.  [ 92 ] that studies closely related questions.
+The two works were carried out independently and are consistent where they overlap.
+Key differences include the following.
+Wang et al.  [ 92 ] considered the CSS and subsystem code settings more carefully, obtaining bounds for some special weight- $4$ CSS codes as well as weight- $2$ subsystem codes.
+They also worked out specific instances of quantum Tanner codes, which provide additional insight into the finite-size behaviors of asymptotic codes.
+We worked in the general stabilizer-code setting and further presented computational-complexity results, code rate condition for weight $3$ , more refined LP constraints (which leads to various better bounds and, in particular, tight bounds for small $n$ ), and architecture-specific considerations. 
+ References 
+ [1] 
+ M. A. Nielsen and I. L. Chuang, Quantum Computation and Quantum Information: 10th Anniversary Edition (Cambridge University Press, 2010). 
+ [2] 
+ P. W. Shor, Polynomial-time algorithms for prime factorization and discrete logarithms on a quantum computer, SIAM Journal on Computing 26 , 1484–1509 (1997) . 
+ [3] 
+ S. Lloyd, Universal Quantum Simulators, Science 273 , 1073 (1996) . 
+ [4] 
+ V. Giovannetti, S. Lloyd, and L. Maccone, Advances in quantum metrology, Nature Photonics 5 , 222–229 (2011) . 
+ [5] 
+ P. W. Shor, Scheme for reducing decoherence in quantum computer memory, Phys. Rev. A 52 , R2493 (1995) . 
+ [6] 
+ D. Gottesman, Stabilizer Codes and Quantum Error Correction , Ph.D. thesis , California Institute of Technology, Pasadena, CA (1997). 
+ [7] 
+ P. W. Shor, Fault-tolerant quantum computation, in Proceedings of 37th Conference on Foundations of Computer Science (1996) pp. 56–65. 
+ [8] 
+ E. T. Campbell, B. M. Terhal, and C. Vuillot, Roads towards fault-tolerant universal quantum computation, Nature 549 , 172–179 (2017) . 
+ [9] 
+ D. Gottesman, Fault-tolerant quantum computation with constant overhead, Quantum Info. Comput. 14 , 1338–1372 (2014). 
+ [10] 
+ N. P. Breuckmann and J. N. Eberhardt, Quantum low-density parity-check codes, PRX Quantum 2 , 040101 (2021) . 
+ [11] 
+ D. Poulin, Stabilizer formalism for operator quantum error correction, Phys. Rev. Lett. 95 , 230504 (2005) . 
+ [12] 
+ P. Aliferis and A. W. Cross, Subsystem fault tolerance with the bacon-shor code, Phys. Rev. Lett. 98 , 220502 (2007) . 
+ [13] 
+ M. B. Hastings and J. Haah, Dynamically Generated Logical Qubits, Quantum 5 , 564 (2021) . 
+ [14] 
+ X. Fu and D. Gottesman, Error correction in dynamical codes (2024), arXiv:2403.04163 [quant-ph] . 
+ [15] 
+ M. B. Hastings, Weight reduction for quantum codes (2016), arXiv:1611.03790 [quant-ph] . 
+ [16] 
+ M. B. Hastings, On quantum weight reduction (2021), arXiv:2102.10030 [quant-ph] . 
+ [17] 
+ E. Sabo, L. G. Gunderman, B. Ide, M. Vasmer, and G. Dauphinais, Weight-reduced stabilizer codes with lower overhead, PRX Quantum 5 , 040302 (2024) . 
+ [18] 
+ A. Y. He and Z.-W. Liu, Discovering highly efficient low-weight quantum error-correcting codes with reinforcement learning (2025), arXiv:2502.14372 [quant-ph] . 
+ [19] 
+ L. Z. Cohen, I. H. Kim, S. D. Bartlett, and B. J. Brown, Low-overhead fault-tolerant quantum computing using long-range connectivity, Science Advances 8 , eabn1717 (2022) . 
+ [20] 
+ A. deMarti iOlius, I. E. Martinez, J. Roffe, and J. E. Martinez, An almost-linear time decoding algorithm for quantum ldpc codes under circuit-level noise (2024), arXiv:2409.01440 [quant-ph] . 
+ [21] 
+ S. Tamiya, M. Koashi, and H. Yamasaki, Polylog-time- and constant-space-overhead fault-tolerant quantum computation with quantum low-density parity-check codes, arXiv:2411.03683 [quant-ph] . 
+ [22] 
+ D. Bluvstein, S. J. Evered, A. A. Geim, S. H. Li, H. Zhou, T. Manovitz, S. Ebadi, M. Cain, M. Kalinowski, D. Hangleiter, J. P. Bonilla Ataides, N. Maskara, I. Cong, X. Gao, P. Sales Rodriguez, T. Karolyshyn, G. Semeghini, M. J. Gullans, M. Greiner, V. Vuletić, and M. D. Lukin, Logical quantum processor based on reconfigurable atom arrays, Nature 626 , 58–65 (2023) . 
+ [23] 
+ P. Panteleev and G. Kalachev, Asymptotically good quantum and locally testable classical LDPC codes (2022), arXiv:2111.03654 [cs.IT] . 
+ [24] 
+ A. Leverrier and G. Zemor, Quantum Tanner codes, in 2022 IEEE 63rd Annual Symposium on Foundations of Computer Science (FOCS) (IEEE, 2022) p. 872–883. 
+ [25] 
+ I. Dinur, M.-H. Hsieh, T.-C. Lin, and T. Vidick, Good quantum LDPC codes with linear time decoders, arXiv:2206.07750 [quant-ph] . 
+ [26] 
+ E. Knill and R. Laflamme, A theory of quantum error-correcting codes, Physical Review A 55 , 900 (1997). 
+ [27] 
+ D. Gottesman, A class of quantum error-correcting codes saturating the quantum Hamming bound, Physical Review A 54 , 1862 (1996). 
+ [28] 
+ A. Ashikhmin and S. Litsyn, Upper bounds on the size of quantum codes, IEEE Transactions on Information Theory 45 , 1206 (1999). 
+ [29] 
+ S. Bravyi and B. Terhal, A no-go theorem for a two-dimensional self-correcting quantum memory based on stabilizer codes, New Journal of Physics 11 , 043029 (2009) . 
+ [30] 
+ S. Bravyi, D. Poulin, and B. Terhal, Tradeoffs for reliable quantum information storage in 2D systems, Phys. Rev. Lett. 104 , 050503 (2010) . 
+ [31] 
+ D. Gottesman, Surviving as a quantum computer in a classical world, Textbook manuscript preprint (2016) . 
+ [32] 
+ Y. Kim, A. Eddins, S. Anand, K. X. Wei, E. van den Berg, S. Rosenblatt, H. Nayfeh, Y. Wu, M. Zaletel, K. Temme, and A. Kandala, Evidence for the utility of quantum computing before fault tolerance, Nature 618 , 500 (2023) . 
+ [33] 
+ A. Carrera Vazquez, C. Tornow, D. Ristè, S. Woerner, M. Takita, and D. J. Egger, Combining quantum processors with real-time classical communication, Nature 636 , 75 (2024) . 
+ [34] 
+ Rotated surface code, in The Error Correction Zoo , edited by V. V. Albert and P. Faist (2024). 
+ [35] 
+ A. Naghipour and M. A. Jafarizadeh, Classes of quantum codes derived from self-dual orientable embeddings of complete multipartite graphs, Quantum Information Processing 16 , 296 (2017) . 
+ [36] 
+ D. Archdeacon, Self-dual embeddings of complete multipartite graphs, Journal of Graph Theory 18 , 735 (1994) . 
+ [37] 
+ P. Panteleev and G. Kalachev, Quantum LDPC codes with almost linear minimum distance, IEEE Transactions on Information Theory 68 , 213 , conference Name: IEEE Transactions on Information Theory. 
+ [38] 
+ A. C. Yuan, N. Baspin, and D. J. Williamson, Quantum weight reduction with layer codes, arXiv preprint arXiv:2603.04883 (2026). 
+ [39] 
+ M.-H. Hsieh, X. Li, and T.-C. Lin, Simplified quantum weight reduction with optimal bounds (2025), arXiv:2510.09601 [quant-ph] . 
+ [40] 
+ J.-P. Tillich and G. Zémor, Quantum ldpc codes with positive rate and minimum distance proportional to the square root of the blocklength, IEEE Transactions on Information Theory 60 , 1193–1202 (2014) . 
+ [41] 
+ A. Leverrier, J.-P. Tillich, and G. Zémor, Quantum expander codes, in 2015 IEEE 56th Annual Symposium on Foundations of Computer Science (IEEE, 2015) p. 810–824. 
+ [42] 
+ W. Zeng and L. P. Pryadko, Higher-dimensional quantum hypergraph-product codes with finite rates, Physical Review Letters 122 , 10.1103/physrevlett.122.230501 (2019). 
+ [43] 
+ W. Zeng and L. P. Pryadko, Minimal distances for certain quantum product codes and tensor products of chain complexes, Physical Review A 102 , 10.1103/physreva.102.062402 (2020). 
+ [44] 
+ M. B. Hastings, J. Haah, and R. O’Donnell, Fiber bundle codes: breaking the $n^{1/2}\mathrm{polylog}(n)$ barrier for quantum LDPC codes, in Proceedings of the 53rd Annual ACM SIGACT Symposium on Theory of Computing , STOC 2021 (Association for Computing Machinery, New York, NY, USA, 2021) p. 1276–1288. 
+ [45] 
+ N. P. Breuckmann and J. N. Eberhardt, Balanced product quantum codes, IEEE Transactions on Information Theory 67 , 6653 , conference Name: IEEE Transactions on Information Theory. 
+ [46] 
+ I. Dinur, T.-C. Lin, and T. Vidick, Expansion of high-dimensional cubical complexes: with application to quantum locally testable codes, in 2024 IEEE 65th Annual Symposium on Foundations of Computer Science (FOCS) (2024) pp. 379–385. 
+ [47] 
+ P. Shor and R. Laflamme, Quantum analog of the macwilliams identities for classical coding theory, Phys. Rev. Lett. 78 , 1600 (1997) . 
+ [48] 
+ E. Rains, Shadow bounds for self-dual codes, IEEE Transactions on Information Theory 44 , 134 (1998) . 
+ [49] 
+ E. Rains, Quantum shadow enumerators, IEEE Transactions on Information Theory 45 , 2361 (1999) . 
+ [50] 
+ W. R. Inc., Mathematica, Version 14.3 , champaign, IL, 2025. 
+ [51] 
+ M. Grassl, Code tables: Bounds on the parameters of various types of codes , https://www.codetables.de/ (2026), accessed 2026-07-10. 
+ [52] 
+ M. Grassl, T. Beth, and T. Pellizzari, Codes for the quantum erasure channel, Physical Review A 56 , 33 (1997) . 
+ [53] 
+ R. Laflamme, C. Miquel, J. P. Paz, and W. H. Zurek, Perfect quantum error correcting code, Physical Review Letters 77 , 198 (1996) . 
+ [54] 
+ B. Shaw, M. M. Wilde, O. Oreshkov, I. Kremsky, and D. A. Lidar, Encoding one logical qubit into six physical qubits, Physical Review A 78 , 012337 (2008) , arXiv:0803.1495 [quant-ph] . 
+ [55] 
+ C. Jones, Multilevel distillation of magic states for quantum computing, Physical Review A 87 , 042305 (2013) , arXiv:1210.3388 [quant-ph] . 
+ [56] 
+ C. N. Self, M. Benedetti, and D. Amaro, Protecting expressive circuits with a quantum error detection code (2022), arXiv:2211.06703 [quant-ph] . 
+ [57] 
+ A. M. Steane, Simple quantum error-correcting codes, Physical Review A 54 , 4741 (1996) . 
+ [58] 
+ A. R. Calderbank, E. M. Rains, P. W. Shor, and N. J. A. Sloane, Quantum error correction via codes over GF(4), IEEE Transactions on Information Theory 44 , 1369 (1998) , arXiv:quant-ph/9608006 . 
+ [59] 
+ A. R. Calderbank, P. W. Shor, and N. J. A. Sloane, Quantum error correction and orthogonal geometry (1996), arXiv:quant-ph/9605005 . 
+ [60] 
+ A. Y. Kitaev, Fault-tolerant quantum computation by anyons, Annals of Physics 303 , 2 (2003) , arXiv:quant-ph/9707021 . 
+ [61] 
+ H. Bombin and M. A. Martin-Delgado, Optimal resources for topological two-dimensional stabilizer codes: Comparative study, Physical Review A 76 , 012305 (2007) . 
+ [62] 
+ J. P. Bonilla Ataides, D. K. Tuckett, S. D. Bartlett, S. T. Flammia, and B. J. Brown, The XZZX surface code, Nature Communications 12 , 2172 (2021) , arXiv:2009.07851 [quant-ph] . 
+ [63] 
+ A. J. Landahl, The surface code on the rhombic dodecahedron (2020), arXiv:2010.06628 [quant-ph] . 
+ [64] 
+ B. Srivastava, A. F. Kockum, and M. Granath, The XYZ 2 hexagonal stabilizer code, Quantum 6 , 698 (2022) , arXiv:2110.02664 [quant-ph] . 
+ [65] 
+ D. Maheshwari and R. K. Raina, Fault-tolerance of the $[[8,1,4]]$ non-CSS code (2024), arXiv:2402.19389 [quant-ph] . 
+ [66] 
+ N. Koukoulekidis, I. Simkovic, Fedor, M. Leib, and F. R. F. Pereira, Small quantum codes from algebraic extensions of generalized bicycle codes (2024), arXiv:2401.07583 [quant-ph] . 
+ [67] 
+ A. Paetznick et al. , Demonstration of logical qubits and repeated error correction with better-than-physical error rates (2024), arXiv:2404.02280 [quant-ph] . 
+ [68] 
+ Z. Liang, K. Liu, H. Song, and Y.-A. Chen, Generalized toric codes on twisted tori for quantum error correction, PRX Quantum 6 , 020357 (2025) , arXiv:2503.03827 [quant-ph] . 
+ [69] 
+ Z. Liang and Y.-A. Chen, Self-dual bivariate bicycle codes with transversal clifford gates (2025), arXiv:2510.05211 [quant-ph] . 
+ [70] 
+ C. K. Andersen and E. Greplova, Small quantum low density parity check codes for near-term experiments (2025), arXiv:2507.09690 [quant-ph] . 
+ [71] 
+ C.-Y. Lai, P.-H. Liou, and Y. Ouyang, Fault-tolerant quantum error correction for constant-excitation stabilizer codes under coherent noise (2025), arXiv:2507.10395 [quant-ph] . 
+ [72] 
+ H. Bombin and M. A. Martin-Delgado, Topological quantum distillation, Physical Review Letters 97 , 180501 (2006) , arXiv:quant-ph/0605138 . 
+ [73] 
+ A. J. Landahl, J. T. Anderson, and P. R. Rice, Fault-tolerant quantum computing with color codes (2011), arXiv:1108.5738 [quant-ph] . 
+ [74] 
+ S. Bravyi and A. Kitaev, Universal quantum computation with ideal clifford gates and noisy ancillas, Physical Review A 71 , 022316 (2005) , arXiv:quant-ph/0403025 . 
+ [75] 
+ A. J. Scott, Probabilities of failure for quantum error correction, Quantum Information Processing 4 , 399 (2005), arXiv:quant-ph/0406063 . 
+ [76] 
+ A. B. Khesin, J. Z. Lu, and P. W. Shor, Universal graph representation of stabilizer codes (2024), arXiv:2411.14448 [quant-ph] . 
+ [77] 
+ M. B. Hastings, A class of cyclic quantum codes (2025), arXiv:2509.06865 [quant-ph] . 
+ [78] 
+ J. M. Koh, A. Gong, A. C. Diaconu, D. B. Tan, A. A. Geim, M. J. Gullans, N. Y. Yao, M. D. Lukin, and S. Majidy, Entangling logical qubits without physical operations (2026), arXiv:2601.20927 [quant-ph] . 
+ [79] 
+ D. Bacon, Operator quantum error-correcting subsystems for self-correcting quantum memories, Physical Review A 73 , 012340 (2006) , arXiv:quant-ph/0506023 . 
+ [80] 
+ J. Conrad, C. Chamberland, N. P. Breuckmann, and B. M. Terhal, The small stellated dodecahedron code and friends, Philosophical Transactions of the Royal Society A 376 , 20170323 (2018) , arXiv:1712.07666 [quant-ph] . 
+ [81] 
+ L. Voss, S. J. Xian, T. Haug, and K. Bharti, Multivariate bicycle codes (2024), arXiv:2406.19151 [quant-ph] . 
+ [82] 
+ M. Vasmer and A. Kubica, Morphing quantum codes, PRX Quantum 3 , 030319 (2022) , arXiv:2112.01446 [quant-ph] . 
+ [83] 
+ M. Wang and F. Mueller, Coprime bivariate bicycle codes and their layouts on cold atoms, Quantum 10 , 2009 (2026) , arXiv:2408.10001 [quant-ph] . 
+ [84] 
+ N. Berthusen, J. Dreiling, C. Foltz, J. P. Gaebler, T. M. Gatterman, D. Gresh, N. Hewitt, M. Mills, S. A. Moses, B. Neyenhuis, P. Siegfried, and D. Hayes, Experiments with the 4d surface code on a QCCD quantum computer (2024), arXiv:2408.08865 [quant-ph] . 
+ [85] 
+ A. Jacob, C. McLauchlan, and D. E. Browne, Single-shot decoding and fault-tolerant gates with trivariate tricycle codes (2025), arXiv:2508.08191 [quant-ph] . 
+ [86] 
+ Z.-C. Liu, C.-Y. Xu, and Y. Xu, Self-dual stacked quantum low-density parity-check codes (2026), arXiv:2602.15372 [quant-ph] . 
+ [87] 
+ A. B. Khesin and J. Z. Lu, Mirror codes: High-threshold quantum LDPC codes beyond the CSS regime (2026), arXiv:2603.05496 [quant-ph] . 
+ [88] 
+ R. K. Radebold, S. D. Bartlett, and A. C. Doherty, Explicit instances of quantum tanner codes (2025), arXiv:2508.05095 [quant-ph] . 
+ [89] 
+ R. Tiew and N. P. Breuckmann, Copy-cup gates in tensor products of group algebra codes (2026), arXiv:2602.23307 [quant-ph] . 
+ [90] 
+ Error Correction Zoo, Small qubit stabilizer codes , https://errorcorrectionzoo.org/list/small_qubit_stabilizer (2026), secondary source for code aliases, displayed stabilizer tableaus, and bibliography; accessed 2026-07-10. 
+ [91] 
+ G. A. Munné, A. Nemec, and F. Huber, SDP bounds on quantum codes (2025), arXiv:2408.10323 [quant-ph] . 
+ [92] 
+ L. Wang, A. Z. Liu, R. Li, A. Kubica, and S. Gu, Check-weight-constrained quantum codes: Bounds and examples (2026), arXiv:2601.15446 [quant-ph] . 
+ [93] 
+ E. Berlekamp, R. McEliece, and H. van Tilborg, On the inherent intractability of certain coding problems (corresp.), IEEE Transactions on Information Theory 24 , 384 (1978) . 
+ [94] 
+ A. Vardy, The intractability of computing the minimum distance of a code, IEEE Transactions on Information Theory 43 , 1757 (1997) . 
+ [95] 
+ D. Bhowmik, D. Maity, and E. B. Da Silva, Surface codes and color codes associated with non-orientable surfaces, Quantum Information and Computation 21 , 1135 (2021) . 
+ [96] 
+ A. Cross and D. Vandeth, Small binary stabilizer subsystem codes, arXiv:2501.17447 (2025). 
+ [97] 
+ J. Roffe, S. Zohren, D. Horsman, and N. Chancellor, Quantum codes from classical graphical models, IEEE Transactions on Information Theory 66 , 130 (2020) . 
+ Appendix A Notations and auxiliary lemmas 
+ Let $\mathcal{P}_{n}$ be the $n$ -qubit Pauli group and let $\hat{\mathcal{P}}_{n}=\mathcal{P}_{n}/\langle iI\rangle$ , whose elements are the $4^{n}$ Pauli strings with phase $+1$ .
+For any $P\in\mathcal{P}_{n}$ , let $\hat{P}$ be the corresponding element in $\hat{\mathcal{P}}_{n}$ . For a subset $A\subset\mathcal{P}_{n}$ , denote $\hat{A}=\{\hat{a}:a\in A\}$ . Let $N(A)=\{P\in\mathcal{P}_{n}:PQ=QP,\forall Q\in A\}$ be the normalizer of $A$ .
+A stabilizer code with stabilizer group $G$ has distance $\min\{\mathrm{wt}(E):E\in\hat{N}(G)\setminus\hat{G}\}$ .
+By definition, any $[\![n,0]\!]$ stabilizer code (i.e., a stabilizer state) satisfies $\hat{N}(G)=\hat{G}$ , thus it has distance $\min\emptyset=\infty$ . 
+ For a Pauli string $P$ acting on $n$ qubits and a subset of qubits $S\subset[n]\coloneqq\{1,\cdots,n\}$ , we write $P|_{S}$ as the Pauli string of $P$ restricting on $S$ , and ignore the phase, e.g., $(-X\otimes Y\otimes Z)|_{\{1,3\}}=X\otimes Z$ , $(-X\otimes Y\otimes Z)|_{2}=Y$ . For two Pauli strings $P,Q$ , denote $\{P,Q\}\coloneqq PQ+QP$ .
+We sometimes omit the $\otimes$ , e.g. write $X\otimes Y\otimes Z$ as $XYZ$ . 
+ Lemma 7 . 
+ Let $G_{i}\subset\mathcal{P}_{n_{i}}$ be stabilizer groups that define $[\![n_{i},k_{i},d_{i};w_{i}]\!]$ stabilizer codes for $i=1,2$ . Then the tensor product
+ $G\coloneqq G_{1}\otimes G_{2}=\{g_{1}\otimes g_{2}:\ g_{i}\in G_{i}\}\subset\mathcal{P}_{n_{1}+n_{2}}$ 
+defines a stabilizer code with parameters 
+ $[\![n_{1}{+}n_{2},k_{1}{+}k_{2},\min\{d_{1},d_{2}\};\max\{w_{1},w_{2}\}]\!].$ 
+ (20) 
+ Proof. 
+ The statement is straightforward for CSS codes by inspecting their parity-check matrices. For general stabilizer codes, suppose $G$ defines a $[\![n,k,d;w]\!]$ code.
+Since $|G|=|G_{1}||G_{2}|=2^{(n_{1}-k_{1})+(n_{2}-k_{2})}$ , we have 
+ $k=(n_{1}+n_{2})-\log_{2}|G|=k_{1}+k_{2}.$ 
+ (21) 
+ By definition, we have 
+ $\displaystyle d=$ 
+ $\displaystyle\min\{\mathrm{wt}(E):E\in\hat{N}(G)-\hat{G}\},$ 
+ (22) 
+ $\displaystyle d_{i}=$ 
+ $\displaystyle\min\{\mathrm{wt}(E):E\in\hat{N}(G_{i})-\hat{G_{i}}\},\quad i=1,2.$ 
+ (23) 
+ We have $N(G)=N(G_{1})\otimes N(G_{2})$ .
+Indeed, if $P_{1}\otimes P_{2}\in N(G)$ , then it commutes with $g_{1}\otimes I$ and $I\otimes g_{2}$ , for all $g_{i}\in G_{i}$ , hence $P_{i}\in N(G_{i})$ ; the converse is immediate.
+Hence $\hat{N}(G)=\hat{N}(G_{1})\otimes\hat{N}(G_{2})$ . 
+ For every $E\in\hat{N}(G)-\hat{G}$ , write $E=E_{1}\otimes E_{2}$ , then $E_{i}\in\hat{N}(G_{i})$ . At least one of $E_{i}\notin\hat{G}_{i}$ , otherwise by $\hat{G}=\hat{G}_{1}\otimes\hat{G}_{2}$ we know $E_{1}\otimes E_{2}\in\hat{G}$ . Thus, this $E_{i}\in\hat{N}(G_{i})-\hat{G}_{i}$ , implying $\mathrm{wt}(E)\geq\mathrm{wt}(E_{i})\geq d_{i}$ . Therefore, we have 
+ $d\geq\min\{d_{1},d_{2}\}.$ 
+ (24) 
+ For $i=1,2$ , there exists an $E_{i}\in\hat{N}(G_{i})-\hat{G_{i}}$ with $\mathrm{wt}(E_{i})=d_{i}$ (If $\hat{N}(G_{i})-\hat{G_{i}}=\emptyset$ , i.e., $d_{i}=\infty$ , we simply pick no element). Let $E_{1}^{\prime}=E_{1}\otimes I$ and $E_{2}^{\prime}=I\otimes E_{2}$ , satisfying $\mathrm{wt}(E_{i}^{\prime})=\mathrm{wt}(E_{i})$ . Both $E_{i}^{\prime}\in\hat{N}(G)-\hat{G}$ . Therefore, we have 
+ $d\leq\min\{d_{1},d_{2}\}.$ 
+ (25) 
+ Recall that by definition, 
+ $\displaystyle w=$ 
+ $\displaystyle\min_{S\subset G,\langle S\rangle=G}\max_{s\in S}\mathrm{wt}(s),$ 
+ (26) 
+ $\displaystyle w_{i}=$ 
+ $\displaystyle\min_{S\subset G_{i},\langle S\rangle=G_{i}}\max_{s\in S}\mathrm{wt}(s),\quad i=1,2.$ 
+ (27) 
+ Let $S_{i}$ be a generating set of $G_{i}$ achieving $w_{i}$ . Then $S\coloneqq\{s_{1}\otimes I:\ s_{1}\in S_{1}\}\cup\{I\otimes s_{2}:\ s_{2}\in S_{2}\}$ 
+generates $G$ and satisfies $\max_{s\in S}\mathrm{wt}(s)=\max\{w_{1},w_{2}\}$ , so 
+ $w\leq\max\{w_{1},w_{2}\}.$ 
+ (28) 
+ Take any generating set $S\subset G$ and write each $s\in S$ as $s=s_{1}\otimes s_{2}$ with $s_{i}\in G_{i}$ . The projection maps 
+ $\varphi_{i}:G\to G_{i},\quad s_{1}\otimes s_{2}\mapsto s_{i},$ 
+ (29) 
+ are surjective homomorphisms, hence 
+ $\langle\varphi_{i}(S)\rangle=\varphi_{i}(\langle S\rangle)=\varphi_{i}(G)=G_{i}.$ 
+ (30) 
+ By the definition of $w_{i}$ we have $\max_{t\in\varphi_{i}(S)}\mathrm{wt}(t)\geq w_{i}$ .
+Consequently, 
+ $\displaystyle\begin{aligned} \max_{s\in S}\mathrm{wt}(s)\geq&\max\big\{\max_{t\in\varphi_{1}(S)}\mathrm{wt}(t),\max_{t\in\varphi_{2}(S)}\mathrm{wt}(t)\big\}\\
+\geq&\max\{w_{1},w_{2}\}.\end{aligned}$ 
+ (31) 
+ Minimizing over $S$ gives 
+ $w\geq\max\{w_{1},w_{2}\}.$ 
+ (32) 
+ Collecting the above parts gives the claimed parameters.
+∎ 
+ Lemma 8 . 
+ Suppose $G$ is a stabilizer group that defines an $[\![n,k,d;w]\!]$ stabilizer code. If $\#\{g\in G:\mathrm{wt}(g)=1\}=t$ , then there exists a stabilizer group $G^{\prime}$ that defines an $[\![n-t,k,d;w]\!]$ stabilizer code, and $\#\{g\in G^{\prime}:\mathrm{wt}(g)=1\}=0$ . 
+ Proof. 
+ Let $\{g_{1},\cdots,g_{n-k}\}$ be a set of weight-optimal generators for this code, with $\mathrm{wt}(g_{1})\leq\cdots\leq\mathrm{wt}(g_{n-k})$ . Since all weight-1 elements in a stabilizer group are independent, we know $g_{1},\cdots,g_{t}$ are exactly the $t$ elements in $G$ with weight 1.
+Let $J\coloneqq\operatorname{supp}(g_{1})\cup\cdots\cup\operatorname{supp}(g_{t})$ , we have $\left|J\right|=t$ .
+Denote 
+ $P_{j}=\operatorname{sgn}(g_{j})g_{j}|_{\operatorname{supp}(g_{j})},\quad j=1,\cdots,t,$ 
+ (33) 
+ where $\operatorname{sgn}(g_{j})$ is the global phase of $g_{j}$ .
+For $i=t+1,\cdots,n-k$ , we must have $J\bigcap\operatorname{supp}(g_{i})=\emptyset$ , because otherwise we can replace $g_{i}$ by $g_{i}\prod_{j=1}^{t}g_{j}^{\mathbf{1}_{\operatorname{supp}(g_{j})\in\operatorname{supp}(g_{i})}}$ in $\{g_{1},\cdots,g_{n-k}\}$ , which has weight $<\mathrm{wt}(g_{i})$ , contrary to the weight-optimal property of $\{g_{1},\cdots,g_{n-k}\}$ . 
+ Discarding the tensor factor $I$ on $J$ for $\{g_{t+1},\cdots,g_{n-k}\}$ , we define 
+ $g^{\prime}_{i}\coloneqq\operatorname{sgn}(g_{i})g_{i}|_{[n]-J},\quad i=t+1,\cdots,n-k.$ 
+ (34) 
+ $\{g_{t+1}^{\prime},\cdots,g_{n-k}^{\prime}\}$ are independent.
+Consider the $[\![n-t,k]\!]$ stabilizer code given by $G^{\prime}\coloneqq\langle g^{\prime}_{t+1},\cdots,g^{\prime}_{n-k}\rangle$ .
+We have 
+ $G=G^{\prime}\otimes\Big(\bigotimes_{j=1}^{t}\langle P_{j}\rangle\Big).$ 
+ (35) 
+ There are no weight-1 elements in $G^{\prime}$ , because otherwise we can find $>t$ weight-1 elements in $G$ .
+Note that $\bigotimes_{j=1}^{t}\langle P_{j}\rangle$ has parameters $[\![t,0,\infty;1]\!]$ .
+By Lemma  7 , we know 
+ $d=\text{distance of }G=\min\{\text{distance of }G^{\prime},\infty\},$ 
+ (36) 
+ implying $\text{distance of }G^{\prime}=d$ .
+Again by Lemma  7 , we know 
+ $w=\mathrm{W}(G)=\max\big\{\mathrm{W}(G^{\prime}),1\big\},$ 
+ (37) 
+ implying $\operatorname{W}(G^{\prime})=w$ .
+Therefore, the stabilizer code defined by $G^{\prime}$ has parameters $[\![n-t,k,d;w]\!]$ , saving $t$ qubits while achieving the same $k,d,w$ , compared to the code $G$ .
+∎ 
+ Appendix B Weight-optimal generating set 
+ Proposition 9 . 
+ For every stabilizer group, there exists a weight-optimal generating set. 
+ Proof. 
+ Let $G$ be a stabilizer group with $\left|G\right|=2^{r}$ .
+If $G=\{I\}$ , the empty generating set is weight-optimal, so assume $r\geq 1$ .
+We take $g_{1}\in G\setminus\{I\}$ such that 
+ $\mathrm{wt}(g_{1})=\min_{g\in G\setminus\{I\}}\mathrm{wt}(g).$ 
+ (38) 
+ For $j=2,\cdots,r$ , we take $g_{j}\in G-\langle g_{1},\cdots,g_{j-1}\rangle$ such that 
+ $\mathrm{wt}(g_{j})=\min_{g\in G-\langle g_{1},\cdots,g_{j-1}\rangle}\mathrm{wt}(g).$ 
+ (39) 
+ By construction, $S\coloneqq\{g_{1},\cdots,g_{r}\}$ satisfies $\left|\langle S\rangle\right|=2^{r}$ , hence $\langle S\rangle=G$ .
+For $j=2,\cdots,r$ , if an element $h\in G$ satisfies $\mathrm{wt}(h)<\mathrm{wt}(g_{j})$ , by the choice of $g_{j}$ , we must have $h\in\langle g_{1},\cdots,g_{j-1}\rangle$ . 
+ Now we show that $S$ is weight-optimal.
+Suppose $G$ has another set of generators $S^{\prime}=\{h_{1},\cdots,h_{r}\}$ , with $\mathrm{wt}(h_{1})\leq\cdots\leq\mathrm{wt}(h_{r})$ .
+By $\left|S^{\prime}\right|=r$ we know elements in $S^{\prime}$ are independent.
+By the choice of $g_{1}$ , we have $\mathrm{wt}(g_{1})\leq\mathrm{wt}(h_{1})$ . For $i=2,\cdots,r$ , we must have $\mathrm{wt}(g_{i})\leq\mathrm{wt}(h_{i})$ , because $\mathrm{wt}(h_{i})<\mathrm{wt}(g_{i})$ would imply $\{h_{1},\cdots,h_{i}\}\subset\langle g_{1},\cdots,g_{i-1}\rangle$ , contradicting the independence of $\{h_{1},\cdots,h_{i}\}$ .
+∎ 
+ Appendix C Computational complexity of calculating optimal weight 
+ We represent the $n$ -qubit Pauli group in the standard binary symplectic form:
+each Pauli operator is encoded by a vector in $\mathbb{F}_{2}^{2n}$ .
+An instance of MW-SG is specified by $n-k$ commuting Pauli generators, hence has input length $O(n(n-k))$ .
+Throughout this section, “polynomial time” refers to polynomial in the input length. 
+ Definition 3 (Minimum-weight stabilizer generators ( MW-SG )) . 
+ • 
+ Instance: An $n$ -qubit stabilizer group $G$ with $|G|=2^{n-k}$ , given by generators
+ $\{P_{1},\cdots,P_{n-k}\}\subset\mathcal{P}_{n}$ , and an integer $t\geq 0$ . 
+ • 
+ Question: Does there exist a generating set $S\subset G$ such that $\max_{s\in S}\mathrm{wt}(s)\leq t$ ? 
+ Lemma 10 (Bounded-size certificates) . 
+ Let $G\cong\mathbb{F}_{2}^{\,r}$ with $r=n-k$ . If $T\subset G$ generates $G$ , then $T$ contains a subset
+ $S\subset T$ with $|S|=r$ that still generates $G$ . Moreover,
+ $\max_{s\in S}\mathrm{wt}(s)\leq\max_{t\in T}\mathrm{wt}(t)$ . 
+ Proof. 
+ Viewing $G$ as an $r$ -dimensional vector space over $\mathbb{F}_{2}$ ,
+any generating set is a spanning set and hence contains a basis of size $r$ .
+Taking a subset cannot increase the maximum weight.
+∎ 
+ Theorem 11 . 
+ MW-SG is $\mathsf{NP}\text{-complete}$ . 
+ Proof. 
+ Step 1: MW-SG $\in\mathsf{NP}$ . 
+By Lemma  10 , it suffices to consider certificates consisting of exactly $n-k$ elements.
+A certificate for a YES-instance $(G,t)$ is a generating set $\{s_{1},\cdots,s_{n-k}\}\subset G$ 
+such that $\max_{i}\mathrm{wt}(s_{i})\leq t$ .
+Assume $G=\langle P_{1},\cdots,P_{n-k}\rangle$ is given by generators.
+A verifier checks in polynomial time that: 
+ 1. 
+ $s_{i}\in\langle P_{1},\cdots,P_{n-k}\rangle$ for all $i$ ; 
+ 2. 
+ $P_{j}\in\langle s_{1},\cdots,s_{n-k}\rangle$ for all $j$ ; 
+ 3. 
+ $\max_{i}\mathrm{wt}(s_{i})\leq t$ . 
+ Items 1,2 imply $\langle s_{1},\cdots,s_{n-k}\rangle=\langle P_{1},\cdots,P_{n-k}\rangle=G$ .
+Both membership tests can be performed efficiently using the binary symplectic representation
+(e.g.  [ 31 ] ) by solving linear systems over $\mathbb{F}_{2}$ . 
+ Step 2: MW-SG is $\mathsf{NP}\text{-hard}$ . 
+Ref.  [ 93 ] proved that MLD is $\mathsf{NP}\text{-complete}$ via a reduction from 3-Dimensional Matching .
+We now give a polynomial-time reduction chain 
+ $\textsc{MLD}\leq_{p}\textsc{SBP}_{\mathbb{F}_{2}}\leq_{p}\textsc{MW-SG}.$ 
+ (40) 
+ Definition 4 (Maximum-likelihood decoding ( MLD )  [ 93 , 94 ] ) . 
+ • 
+ Instance: A binary $m\times n$ matrix $H$ of rank $m$ , a vector $\mathbf{s}\in\mathbb{F}_{2}^{m}$ ,
+and an integer $t\geq 0$ . 
+ • 
+ Question: Is there a vector $\mathbf{e}\in\mathbb{F}_{2}^{n}$ such that $H\mathbf{e}=\mathbf{s}$ and $\mathrm{wt}(\mathbf{e})\leq t$ ? 
+ Definition 5 (Shortest basis problem on $\mathbb{F}_{2}$ ( $\textsc{SBP}_{\mathbb{F}_{2}})$ ) . 
+ For any ambient dimension $N\geq 1$ : 
+ • 
+ Instance: A linear subspace $V\subset\mathbb{F}_{2}^{N}$ of dimension $r$ , given by a basis
+ $\{\mathbf{v}_{1},\cdots,\mathbf{v}_{r}\}\subset\mathbb{F}_{2}^{N}$ , and an integer $t\geq 0$ . 
+ • 
+ Question: Does $V$ admit a basis $\{\mathbf{b}_{1},\cdots,\mathbf{b}_{r}\}$ such that
+ $\max_{i}\mathrm{wt}(\mathbf{b}_{i})\leq t$ ? 
+ Step 2.1: $\textsc{MLD}\leq_{p}\textsc{SBP}_{\mathbb{F}_{2}}$ . 
+Let $(H,\mathbf{s},t)$ be an instance of MLD with $H\in\mathbb{F}_{2}^{m^{\prime}\times n}$ of rank $m^{\prime}$ and $\mathbf{s}\in\mathbb{F}_{2}^{m^{\prime}}$ .
+Let $m=n-m^{\prime}$ . Compute a basis $\{\mathbf{a}_{1},\cdots,\mathbf{a}_{m}\}$ for $\ker(H)$ and find $\mathbf{x}\in\mathbb{F}_{2}^{n}$ such that $H\mathbf{x}=\mathbf{s}$ .
+Define 
+ $B=\left\{\begin{bmatrix}\mathbf{a}_{1}\\[2.0pt]
+0\end{bmatrix},\cdots,\begin{bmatrix}\mathbf{a}_{m}\\[2.0pt]
+0\end{bmatrix},\begin{bmatrix}\mathbf{x}\\[2.0pt]
+1^{n}\end{bmatrix}\right\}\subset\mathbb{F}_{2}^{2n},\qquad V\coloneqq\operatorname{span}_{\mathbb{F}_{2}}(B),$ 
+ (41) 
+ and output the $\textsc{SBP}_{\mathbb{F}_{2}}$ instance $(V,n+t)$ . 
+ If $(H,\mathbf{s},t)$ is a YES-instance, there exists $\mathbf{e}\in\mathbb{F}_{2}^{n}$ such that $H\mathbf{e}=\mathbf{s}$ and $\mathrm{wt}(\mathbf{e})\leq t$ .
+Then $H(\mathbf{e}+\mathbf{x})=0$ , hence $\mathbf{e}+\mathbf{x}=\sum_{i=1}^{m}c_{i}\mathbf{a}_{i}$ for some $c_{i}\in\mathbb{F}_{2}$ . Therefore, 
+ $\left\{\begin{bmatrix}\mathbf{a}_{1}\\[2.0pt]
+0\end{bmatrix},\cdots,\begin{bmatrix}\mathbf{a}_{m}\\[2.0pt]
+0\end{bmatrix},\begin{bmatrix}\mathbf{e}\\[2.0pt]
+1^{n}\end{bmatrix}\right\}\text{ is a basis of }V,\qquad\mathrm{wt}\!\left(\begin{bmatrix}\mathbf{e}\\
+1^{n}\end{bmatrix}\right)\leq n+t,$ 
+ (42) 
+ so $(V,n+t)$ is a YES-instance. 
+ If $(H,\mathbf{s},t)$ is a NO-instance, then for every $\mathbf{e}\in\mathbb{F}_{2}^{n}$ with $H\mathbf{e}=\mathbf{s}$ we have $\mathrm{wt}(\mathbf{e})>t$ .
+Let $\{\mathbf{w}_{1},\cdots,\mathbf{w}_{m+1}\}$ be any basis of $V$ .
+Since all vectors in $\operatorname{span}\{\big[\!\begin{smallmatrix}\mathbf{a}_{i}\\
+0\end{smallmatrix}\!\big]\}$ have the last $n$ coordinates equal to $0$ ,
+at least one basis vector must have the last $n$ coordinates equal to $1^{n}$ ; write it as 
+ $\mathbf{w}_{1}=\sum_{i=1}^{m}c_{i}\begin{bmatrix}\mathbf{a}_{i}\\[2.0pt]
+0\end{bmatrix}+\begin{bmatrix}\mathbf{x}\\[2.0pt]
+1^{n}\end{bmatrix}=\begin{bmatrix}\mathbf{x}+\sum_{i=1}^{m}c_{i}\mathbf{a}_{i}\\[2.0pt]
+1^{n}\end{bmatrix}.$ 
+ (43) 
+ Then $H\!\left(\mathbf{x}+\sum_{i=1}^{m}c_{i}\mathbf{a}_{i}\right)=H\mathbf{x}=\mathbf{s}$ , so the top block has weight $>t$ , which implies $\mathrm{wt}(\mathbf{w}_{1})>n+t$ .
+Hence $(V,n+t)$ is a NO-instance. 
+ Step 2.2: $\textsc{SBP}_{\mathbb{F}_{2}}\leq_{p}\textsc{MW-SG}$ . 
+Let $(V,t)$ be an instance of SBP ${}_{\mathbb{F}_{2}}$ with $V\subset\mathbb{F}_{2}^{n}$ of dimension $r$ given by a basis $\{\mathbf{v}_{1},\cdots,\mathbf{v}_{r}\}$ .
+For $\mathbf{u}=(u_{1},\cdots,u_{n})\in\mathbb{F}_{2}^{n}$ , define the $Z$ -type Pauli operator 
+ $Z(\mathbf{u})\coloneqq Z^{u_{1}}\otimes\cdots\otimes Z^{u_{n}}.$ 
+ (44) 
+ Let $G\coloneqq\{Z(\mathbf{u}):\mathbf{u}\in V\}$ . Then $G$ is an abelian stabilizer group generated by $\{Z(\mathbf{v}_{1}),\cdots,Z(\mathbf{v}_{r})\}$ , and $\mathrm{wt}(Z(\mathbf{u}))=\mathrm{wt}(\mathbf{u})$ .
+Moreover, a set $S\subset G$ generates $G$ if and only if the corresponding vectors span $V$ ; by Lemma  10 ,
+we may restrict to generating sets of size $r$ without increasing the maximum weight.
+Therefore, $(V,t)$ is a YES-instance of $\textsc{SBP}_{\mathbb{F}_{2}}$ if and only if $(G,t)$ is a YES-instance of MW-SG . 
+ This completes the proof that MW-SG is $\mathsf{NP}\text{-hard}$ , and hence $\mathsf{NP}\text{-complete}$ .
+∎ 
+ Appendix D Proof of the basic bound in Theorem  4 in the main text 
+ By definition, there exists a stabilizer group $G$ with parameters $[\![n,k,d;w]\!]$ , such that $w=\mathrm{W}_{\!\mathrm{opt}}(n,k,d)$ .
+Denote 
+ $t=\#\{g\in G:\mathrm{wt}(g)=1\},$ 
+ (45) 
+ by Lemma  8 , there exists a stabilizer group $G^{\prime}$ with parameters $[\![n-t,k,d;w]\!]$ , and there are no weight-1 elements in $G^{\prime}$ .
+Take $\{h_{1},\cdots,h_{n-t-k}\}$ as a weight-optimal generating set for $G^{\prime}$ , satisfying $\mathrm{wt}(h_{1})\leq\cdots\leq\mathrm{wt}(h_{n-t-k})=w$ . 
+ Now we show that each qubit is covered by at least two elements in $\{h_{1},\cdots,h_{n-t-k}\}$ .
+If there exists a qubit $q\in[n-t]$ , such that none of $h_{1},\cdots,h_{n-t-k}$ covers $q$ , then single qubit Paulis on $q$ are logical error for the code $G^{\prime}$ , implying $d=1$ , contrary to our assumption $d\geq 2$ .
+If there exists a qubit $q\in[n-t]$ , such that only one element in $\{h_{1},\cdots,h_{n-t-k}\}$ covers $q$ , say $h_{i}$ , then $h_{i}|_{q}\otimes I_{[n-t]-\{q\}}$ is a logical error for $G^{\prime}$ , implying $d=1$ , a contradiction. 
+ Notice that 
+ $\sum_{i=1}^{n-t-k}\mathrm{wt}(h_{i})=\sum_{q=1}^{n-t}\#\{i\in[n-t-k]:q\in\operatorname{supp}(h_{i})\}$ 
+ (46) 
+ Also we have 
+ $\sum_{i=1}^{n-t-k}\mathrm{wt}(h_{i})\leq(n-t-k)w$ 
+ (47) 
+ and 
+ $\sum_{q=1}^{n-t}\#\{i\in[n-t-k]:q\in\operatorname{supp}(h_{i})\}\geq 2(n-t),$ 
+ (48) 
+ Therefore, we have $(n-t-k)w\geq 2(n-t)$ , implying 
+ $\mathrm{W}_{\!\mathrm{opt}}(n,k,d)=w\geq\frac{2(n-t)}{n-t-k}\geq\frac{2n}{n-k}.$ 
+ (49) 
+ Appendix E Stabilizer codes with weight $\leq 3$ 
+ In this section, we want to derive the behavior of codes with weight $3$ . Our main result is the following theorem. 
+ Theorem 12 . 
+ Suppose $k\geq 1$ and $d\geq 2$ .
+If there exists an $[\![n,k,d;3]\!]$ stabilizer code, then $d=2$ and $k/n\leq 1/4$ . 
+ We first prove that $d\leq 2$ , then derive the rate bound by counting the incidences between generators and qubits. 
+ Lemma 13 . 
+ If a stabilizer code with $k\geq 1$ has a generating set of weight at most $3$ , then $d\leq 2$ . 
+ Proof. 
+ Suppose to the contrary that $d\geq 3$ , and choose a counterexample with stabilizer group $G$ on the smallest possible number of qubits.
+Among all independent weight- $\leq 3$ generating sets of $G$ , choose $\mathcal{B}=(g_{1},\cdots,g_{m})$ minimizing $\sum_{i}\mathrm{wt}(g_{i})$ , where $m=n-k<n$ . 
+ The minimality assumptions impose two restrictions that we will use throughout the proof.
+If $a$ independent stabilizers of weight at most $3$ are supported on a set $A$ with $|A|\leq a$ , isotropy gives $a\leq|A|$ , so equality holds.
+Their restrictions form a maximal abelian Pauli subgroup on $A$ .
+Extend them to a weight- $\leq 3$ basis and clear the restriction of every remaining basis element on $A$ by multiplying stabilizers supported on $A$ .
+This does not increase its weight and splits off a stabilizer-state factor on $A$ .
+The same maximal subgroup clears the restriction to $A$ of every normalizer element, so the complementary factor has the same logical quotient and distance.
+It is therefore a smaller counterexample with the same $k$ and $d$ .
+Thus, $a$ independent stabilizers of weight at most $3$ cannot be supported on $a$ or fewer qubits; we denote this restriction by (F).
+In particular, $G$ has no weight- $1$ stabilizer.
+Moreover, on every qubit the local restrictions of $G$ span the two-dimensional single-qubit Pauli space: otherwise a nonidentity weight- $1$ Pauli would commute with $G$ and, since $d\geq 3$ , would have to be a weight- $1$ stabilizer. 
+ For two rows $g,h\in\mathcal{B}$ , let $c$ count common qubits on which their local Paulis coincide and let $a^{\prime}$ count those on which they differ.
+Commutation makes $a^{\prime}$ even.
+Whenever $\mathrm{wt}(gh)\leq 3$ , replacing either row by $gh$ and using minimality gives 
+ $\mathrm{wt}(gh)\geq\max\{\mathrm{wt}(g),\mathrm{wt}(h)\},\quad\mathrm{wt}(gh)=\mathrm{wt}(g)+\mathrm{wt}(h)-2c-a^{\prime}.$ 
+ (50) 
+ Thus two rows cannot coincide on two qubits, nor can they coincide on one qubit and mismatch on another, since either case gives $\mathrm{wt}(gh)<\max\{\mathrm{wt}(g),\mathrm{wt}(h)\}\leq 3$ .
+In particular, a mismatching pair mismatches on exactly two qubits and coincides nowhere.
+We denote this restriction on overlaps by (O). 
+ We next show that the rows in $\mathcal{B}$ use at most two Pauli labels on each qubit.
+Otherwise choose three rows $A,B,C$ carrying $X,Y,Z$ , respectively, on one qubit.
+All three have weight $3$ .
+Indeed, two weight- $2$ rows would give two independent stabilizers on the same two qubits, violating (F).
+If exactly one had weight $2$ , commutation and (O) would make $ABC$ a nonidentity Pauli of weight at most $2$ , which could replace a weight- $3$ row and lower the total weight.
+Up to qubit relabeling and single-qubit Clifford gates, (O) leaves only 
+ $\displaystyle\mathrm{(I)}\quad A$ 
+ $\displaystyle=X_{1}X_{2}X_{3},\quad B=Z_{1}Z_{2}X_{4},\quad C=Y_{1}Y_{2}X_{5},$ 
+ (51) 
+ $\displaystyle\mathrm{(II)}\quad A$ 
+ $\displaystyle=X_{1}X_{2}X_{3},\quad B=Z_{1}Z_{2}X_{4},\quad C=Y_{1}Z_{3}Z_{4}.$ 
+ (52) 
+ To see this, label the second mismatch of $A$ and $B$ as qubit $2$ .
+The second mismatches of $C$ with $A$ and $B$ either both occur at qubit $2$ , giving (I), or occur at the remaining qubit of each row, giving (II). 
+ Pattern (I) reduces to pattern (II).
+The Pauli $L=X_{1}X_{2}$ commutes with $A,B,C$ .
+If it commuted with every stabilizer, then $L$ would be a stabilizer and $LA=X_{3}$ would be a forbidden weight- $1$ stabilizer.
+Hence some row $D$ anticommutes with $L$ .
+After exchanging qubits $1,2$ and rows $B,C$ if necessary, take $D|_{1}=Z$ .
+Rule (O) excludes $D|_{2}=X$ ; commutation with $A$ and $C$ then forces $D$ to mismatch them on qubits $3$ and $5$ , respectively.
+Consequently, $A,C,D$ have pattern (II), up to local relabeling. 
+ It remains to exclude (II).
+Now $L=X_{3}X_{4}$ commutes with $A,B,C$ .
+If it commuted with all of $G$ , then $L$ would be a stabilizer.
+It is independent of $A,B,C$ , because their only nonempty product that is trivial on qubit $1$ is $ABC$ , which acts nontrivially on qubit $2$ .
+These four stabilizers on qubits $1,\cdots,4$ would then violate (F).
+Therefore some row $D$ anticommutes with $L$ .
+After exchanging $A$ with $B$ , relabeling qubits $3,4$ , and changing local axes if necessary, assume that $D$ mismatches at qubit $3$ .
+If $D|_{3}=Y$ , then either $D$ is supported on the first four qubits, in which case $A,B,C,D$ violate (F), or commutation and (O) force 
+ $D=Z_{1}Y_{3}X_{5}$ 
+ (53) 
+ after relabeling its new qubit.
+If $D|_{3}=Z$ , then it coincides with $C$ at qubit $3$ ; rule (O) forbids it from touching qubits $1,4$ , and commutation with $A,B$ forces 
+ $D=Z_{2}Z_{3}X_{5},$ 
+ (54) 
+ where a new qubit is again required by (F). 
+ The Pauli $X_{5}$ cannot commute with every stabilizer, because it would then be a weight- $1$ stabilizer.
+Choose a row $E$ that anticommutes with it, so $E|_{5}\in\{Y,Z\}$ .
+Rule (O) says that $E$ has one further mismatch with $D$ , no coinciding overlap with $D$ , and no support on the other old support position of $D$ .
+Commutation with $A,B,C$ determines the remaining factor of $E$ : 
+ $\begin{array}[]{c|c|c}D&\text{second mismatch with }D&\text{remaining factor of }E\\
+\hline\cr Z_{1}Y_{3}X_{5}&E|_{1}=X&E|_{4}=Y\\
+&E|_{1}=Y&E|_{2}=Y\\
+&E|_{3}=X&E|_{4}=X\\
+&E|_{3}=Z&E|_{2}=Z\\
+\hline\cr Z_{2}Z_{3}X_{5}&E|_{2}=X&E|_{4}=Z\\
+&E|_{2}=Y&E|_{1}=Y\\
+&E|_{3}=X&E|_{4}=X\\
+&E|_{3}=Y&E|_{1}=Z\end{array}.$ 
+ (55) 
+ These are all possibilities for the second mismatch with $D$ and its Pauli label.
+Hence $E$ is supported on qubits $1,\cdots,5$ .
+Since $A,B,C,D,E$ are distinct rows of the basis, they are independent, and (F) gives a contradiction.
+Thus exactly two Pauli labels occur among the basis rows on every qubit. 
+ Apply single-qubit Clifford gates to call these labels $X$ and $Z$ .
+Form a graph $\Gamma$ on the rows of $\mathcal{B}$ , joining two rows when they mismatch.
+We claim that $\Gamma$ is bipartite.
+Otherwise take a shortest odd cycle of length $\ell$ ; it is chordless.
+Every row on it has weight $3$ , since the two neighbours of a weight- $2$ row would both mismatch it on both support qubits and hence coincide with each other twice, contrary to (O). 
+ Every qubit in the union of the cycle supports occurs in at least three cycle rows.
+If it occurred once, the two neighbouring rows would coincide on the other two support qubits.
+The same argument applies if it occurred twice with the same label, because the two rows carrying that label cannot be adjacent.
+If it occurred twice with different labels, those rows must be consecutive and, by (O), mismatch at a second qubit.
+Their other cycle neighbours then mismatch each other at that second qubit.
+For $\ell\geq 5$ , this gives a chord.
+For $\ell=3$ , the common neighbour would need a label different from both $X$ and $Z$ at the same qubit, which is impossible.
+Thus the $\ell$ independent weight- $3$ rows on the cycle are supported on at most $\ell$ qubits, contradicting (F).
+Hence $\Gamma$ is bipartite. 
+ Let its two parts be $\mathcal{B}_{X}$ and $\mathcal{B}_{Z}$ .
+Both parts meet every qubit: rows within one part never mismatch, so one part alone would give a one-dimensional local span.
+Orient the local Clifford frame at each qubit so that all incident rows of $\mathcal{B}_{X}$ carry $X$ .
+Every incident row of $\mathcal{B}_{Z}$ must then carry $Z$ .
+Thus the transformed basis is CSS. 
+ It remains to rule out this CSS counterexample.
+Rows of the same type intersect in at most one qubit by (O).
+Every qubit belongs to at least one and at most two rows of each type.
+Indeed, three $Z$ -rows through one qubit would have pairwise disjoint remaining supports.
+An $X$ -row through that qubit would then need a distinct second intersection with each of them, giving weight at least $4$ .
+The same argument applies with $X$ and $Z$ interchanged. 
+ Let $r_{2},r_{3}$ be the numbers of weight- $2$ and weight- $3$ rows, and let $t$ count unordered intersecting pairs of rows of the same type.
+Counting incidences gives 
+ $2r_{2}+3r_{3}=2n+t.$ 
+ (56) 
+ To show that $t\geq r_{3}$ , we assign to each weight- $3$ row $A$ two distinct ordered pairs of intersecting rows of the same type.
+Such a row has a same-type neighbour: if it had none and $\operatorname{supp}(A)=\{i,j,s\}$ , the opposite-type pair Paulis on $\{i,j\}$ and $\{i,s\}$ would both be stabilizers, and together with $A$ would violate (F).
+If $A$ has two same-type neighbours $B_{1},B_{2}$ , assign $(A,B_{1})$ and $(A,B_{2})$ . 
+ Otherwise $A$ has a unique same-type neighbour $B$ , meeting it, say, at $s$ .
+The opposite-type pair Pauli $C$ on the remaining sites $i,j$ commutes with all of $G$ and hence is a weight- $2$ stabilizer.
+In fact $C$ is a row of $\mathcal{B}$ .
+Its basis expansion uses only rows of its CSS type, and minimal total weight forces all of them to have weight $2$ .
+Any such row through $i$ must use $j$ or $s$ to commute with $A$ ; it cannot use $s$ , because $B$ contains $s$ but neither $i$ nor $j$ .
+Hence the only possible weight- $2$ row through $i$ is $C$ itself, and parity at $i$ in the expansion forces $C\in\mathcal{B}$ .
+Finally, $C$ has a same-type neighbour $D$ ; otherwise $C$ and the complementary-type pair Pauli on $\{i,j\}$ would be two independent stabilizers on two qubits, violating (F).
+Assign $(A,B)$ and $(C,D)$ . 
+ The assigned ordered pairs are all distinct.
+A pair whose first row has weight $3$ determines $A$ directly.
+A pair $(C,D)$ also determines $A$ , since two weight- $3$ rows of the same type containing $\operatorname{supp}(C)$ would intersect twice.
+Since the $t$ unordered pairs give $2t$ ordered pairs, $2r_{3}\leq 2t$ .
+Eq. ( 56 ) therefore yields 
+ $2n=2r_{2}+3r_{3}-t\leq 2(r_{2}+r_{3})=2m,$ 
+ (57) 
+ contrary to $m=n-k<n$ .
+∎ 
+ Lemma 14 . 
+ If the stabilizer group $G$ of an $[\![n,k,d;3]\!]$ code contains a weight- $1$ element, then the code factorizes as a one-qubit stabilizer state tensored with an $[\![n-1,k,d;3]\!]$ code. 
+ Proof. 
+ Set $m\coloneqq n-k$ , let the weight- $1$ stabilizer be $g=P_{q}$ , and begin with a basis of $G$ whose elements have weight at most three.
+The images of this basis span the quotient $G/\langle g\rangle$ ; select a quotient basis from these images and let $h_{1},\cdots,h_{m-1}$ be the corresponding original basis elements.
+Then $g,h_{1},\cdots,h_{m-1}$ form a basis of $G$ .
+Because each $h_{i}$ commutes with $g$ , its local Pauli on $q$ is either $I$ or $P$ .
+In the latter case, replace $h_{i}$ by $h_{i}g$ to clear its action on $q$ without increasing its weight.
+The resulting basis gives a factorization $G=G_{0}\otimes\langle g\rangle$ , where $G_{0}$ acts on the other $n-1$ qubits and $\langle g\rangle$ defines an $[\![1,0,\infty;1]\!]$ stabilizer state.
+By Lemma  7 , $G_{0}$ retains $k$ logical qubits and distance $d$ , while $3=\mathrm{W}(G)=\max\{1,\mathrm{W}(G_{0})\}$ .
+Thus, $\mathrm{W}(G_{0})=3$ , which proves the claimed parameters.
+∎ 
+ We now prove the rate bound.
+By applying Lemma  14 repeatedly, we remove all fixed one-qubit stabilizer states and obtain a code on $n_{0}\leq n$ qubits, which we call the core.
+The core still has parameters $[\![n_{0},k,d;3]\!]$ , and its stabilizer group contains no weight- $1$ element.
+Let $m\coloneqq n_{0}-k$ and choose an independent generating set $S=\{g_{1},\cdots,g_{m}\}$ in which every generator has weight at most three. 
+ Lemma 15 . 
+ On every core qubit $q$ , the restrictions $\{g_{i}|_{q}\}_{i=1}^{m}$ span the two-dimensional single-qubit Pauli space modulo phases.
+In particular, if 
+ $\delta_{q}\coloneqq\bigl|\{i:q\in\operatorname{supp}(g_{i})\}\bigr|,$ 
+ (58) 
+ then $\delta_{q}\geq 2$ . 
+ Proof. 
+ If the local span had dimension at most one, some nonidentity Pauli supported only on $q$ would commute with every generator.
+Since $d\geq 2$ , this Pauli would have to be a stabilizer, contrary to the definition of the core.
+∎ 
+ Lemma 16 . 
+ Every weight- $3$ generator $g_{i}$ contains a qubit $q$ with $\delta_{q}\geq 3$ . 
+ Proof. 
+ Suppose instead that all three qubits in $\operatorname{supp}(g_{i})$ have degree two.
+At each such qubit, Lemma  15 implies that the unique other incident generator has a different local Pauli and hence anticommutes locally with $g_{i}$ .
+Since $g_{i}$ commutes with every $g_{j}$ , the number of their local anticommutations is even for each $j\neq i$ .
+Summing over $j\neq i$ therefore gives an even number, but counting over the three qubits gives three, a contradiction.
+∎ 
+ Lemma 17 . 
+ The core satisfies $n_{0}\geq 4k$ . 
+ Proof. 
+ Let $a$ and $b$ be the numbers of weight- $2$ and weight- $3$ generators in $S$ , respectively, so $m=a+b$ .
+By Lemma  15 , 
+ $E\coloneqq\sum_{q}(\delta_{q}-2)=2a+3b-2n_{0}=2m+b-2n_{0}\geq 0.$ 
+ (59) 
+ Let $H\coloneqq\sum_{q:\,\delta_{q}\geq 3}\delta_{q}$ count incidences on qubits of degree at least three.
+Lemma  16 gives $b\leq H$ .
+Moreover, $\delta\leq 3(\delta-2)$ for every integer $\delta\geq 3$ , and hence $H\leq 3E$ .
+Consequently $E\geq b/3$ , so 
+ $2n_{0}=2m+b-E\leq 2m+\frac{2b}{3}\leq\frac{8m}{3}.$ 
+ (60) 
+ Using $m=n_{0}-k$ gives $4k\leq n_{0}$ .
+∎ 
+ Lemma 18 . 
+ The rate bound in Lemma  17 is attainable. 
+ Proof. 
+ The stabilizer group $\langle XXXI,IYYY,ZIZZ\rangle$ defines an $[\![4,1,2;3]\!]$ code with $k/n=1/4$ .
+∎ 
+ Proof of Theorem  12 . 
+ Lemma  13 and the assumption $d\geq 2$ give $d=2$ .
+For the rate, Lemma  17 gives $4k\leq n_{0}\leq n$ , and therefore $k/n\leq 1/4$ .
+∎ 
+ Appendix F Check-weight bounds for distance at least three 
+ We prove the remaining bounds in Theorem  4 of the main text.
+Let $\hat{G}$ denote the image, modulo Pauli phases, of the stabilizer group $G$ of an $[\![n,k,d]\!]$ code.
+We identify elements of $G$ with their images in $\hat{G}$ whenever taking spans, dimensions, or bases.
+Then $\hat{G}$ is an $m$ -dimensional vector space over $\mathbb{F}_{2}$ , where 
+ $m=n-k.$ 
+ (61) 
+ For $j\geq 1$ , define 
+ $L_{j}(G)\coloneqq\operatorname{span}_{\mathbb{F}_{2}}\{\hat{g}:g\in G,\ \mathrm{wt}(g)\leq j\}.$ 
+ (62) 
+ F.1 Generating bases and degree-two columns 
+ For an independent generating set 
+ $\mathcal{B}=(g_{1},\cdots,g_{m}),$ 
+ (63) 
+ let $r_{q}$ denote the column degree at qubit $q$ , and let $I$ count the incidences between generators and qubits: 
+ $r_{q}\coloneqq\#\{i:q\in\operatorname{supp}(g_{i})\},\quad I\coloneqq\sum_{i=1}^{m}\mathrm{wt}(g_{i})=\sum_{q=1}^{n}r_{q}.$ 
+ (64) 
+ Lemma 19 . 
+ Suppose $G$ defines an $[\![n,k,d;w]\!]$ code with $k\geq 1$ and $d\geq 2$ . 
+ (i) 
+ Let $h\coloneqq\dim L_{1}(G)$ .
+The weight- $1$ stabilizers split off as $h$ one-qubit stabilizer-state factors.
+The remaining active core has parameters $[\![n-h,k,d;w]\!]$ and contains no weight- $1$ stabilizer. 
+ (ii) 
+ On the active core, the local restrictions of $G$ at every qubit span the two-dimensional single-qubit Pauli space.
+Consequently, every column in every generating basis has degree at least $2$ . 
+ (iii) 
+ Let $L\subset G$ be spanned by stabilizers of weight at most $u$ , and write $\ell=\dim L$ .
+If $G$ admits a basis of weight at most $w$ , then it admits a basis whose first $\ell$ rows have weight at most $u$ and whose remaining rows have weight at most $w$ .
+In particular, 
+ $I\leq u\ell+w(m-\ell).$ 
+ (65) 
+ Proof. 
+ For (i), suppose $h>0$ , since there is nothing to prove when $h=0$ .
+Distinct weight- $1$ stabilizers have disjoint supports.
+Hence the weight- $1$ stabilizers are linearly independent, their number is $h$ , and we may choose all of them as the first elements of a basis of $G$ .
+Commutation implies that the restriction of every remaining basis element to each of these $h$ qubits is either the identity or the same Pauli as the corresponding weight- $1$ stabilizer.
+Multiplying by that stabilizer in the latter case clears the restriction without increasing the weight.
+This gives $G=G_{0}\otimes H$ , where $H$ is an $h$ -qubit product-state stabilizer group and $G_{0}$ contains no weight- $1$ stabilizer.
+Lemma  7 shows that $G_{0}$ retains the logical dimension and distance and that $\mathrm{W}(G)=\max\{1,\mathrm{W}(G_{0})\}$ .
+Moreover, $\mathrm{W}(G_{0})\geq 2$ : otherwise, because $G_{0}$ contains no weight- $1$ stabilizer, it would be trivial and would admit a weight- $1$ logical Pauli, contradicting $k\geq 1$ and $d\geq 2$ .
+Hence $\mathrm{W}(G_{0})=w$ , proving (i). 
+ For (ii), suppose that the local restrictions on some qubit span a space of dimension at most one.
+A nonidentity single-qubit Pauli then commutes with all of $G$ .
+It cannot be a stabilizer on the active core and would therefore be a logical operator of weight one, contradicting $d\geq 2$ . 
+ For (iii), extract a basis of $L$ from its weight- $\leq u$ spanning set.
+The images of any weight- $\leq w$ basis of $G$ span the quotient $G/L$ , so a subset of these images forms a quotient basis.
+Adjoining the corresponding representatives to the chosen basis of $L$ gives the required basis.
+∎ 
+ Fix an active core and an adapted basis.
+Define a graph $\Gamma_{2}$ on the $m$ generator rows by associating each degree- $2$ column $q$ with an edge joining the two rows that act on it.
+This graph has no loops but may have parallel edges.
+Define 
+ $e\coloneqq|E(\Gamma_{2})|,\quad v\coloneqq\#\{i:\deg_{\Gamma_{2}}(i)>0\},\quad b\coloneqq m-v,$ 
+ (66) 
+ and 
+ $s\coloneqq\sum_{i:\deg_{\Gamma_{2}}(i)>0}\bigl(\deg_{\Gamma_{2}}(i)-1\bigr)=2e-v,\quad t\coloneqq\sum_{q:r_{q}\geq 4}(r_{q}-3).$ 
+ (67) 
+ Lemma 20 . 
+ If $d\geq 3$ , then the degree- $2$ graph determines a direct sum $K\subset L_{2}(G)$ of weight- $2$ stabilizer spaces with 
+ $\dim K=s.$ 
+ (68) 
+ Consequently, $s\leq\dim L_{2}(G)$ and 
+ $2e=m-b+s.$ 
+ (69) 
+ Proof. 
+ For a degree- $2$ column $q=(i,j)$ , the two local Pauli labels must be linearly independent; otherwise, the local span at $q$ would be one-dimensional, contrary to Lemma  19 (ii).
+Hence the map from a single-qubit Pauli on $q$ to its two syndrome bits at rows $i$ and $j$ is an isomorphism of $\mathbb{F}_{2}^{2}$ . 
+ For every edge $q$ incident on row $i$ , let $E_{i,q}$ be the unique single-qubit Pauli whose syndrome is the unit vector $\mathbf{e}_{i}$ .
+After fixing one incident edge $q_{0}$ , the products $E_{i,q}E_{i,q_{0}}$ over all other incident edges are independent weight- $2$ centralizer elements.
+Since $d\geq 3$ , these elements are stabilizers and span a space $K_{i}$ of dimension $\deg_{\Gamma_{2}}(i)-1$ . 
+ The spaces $K_{i}$ form a direct sum.
+Indeed, on an edge $q=(i,j)$ , the restrictions contributed by $K_{i}$ and $K_{j}$ lie along the two independent single-qubit Paulis $E_{i,q}$ and $E_{j,q}$ .
+Thus, if a sum of elements from the spaces $K_{i}$ vanishes, each endpoint contributes zero on every edge.
+This proves Eq. ( 68 ).
+Eq. ( 69 ) follows from $s=2e-v$ and $v=m-b$ .
+∎ 
+ Let $M$ count the isolated edges of $\Gamma_{2}$ , whose two endpoints both have graph degree one. 
+ Lemma 21 . 
+ The number of isolated edges satisfies 
+ $M\geq e-2s=\frac{m-b-3s}{2}.$ 
+ (70) 
+ Proof. 
+ Every nonisolated edge is incident on a vertex of graph degree at least two.
+Therefore, 
+ $e-M\leq\sum_{i:\deg(i)\geq 2}\deg(i)\leq 2\sum_{i:\deg(i)\geq 2}(\deg(i)-1)\leq 2s.$ 
+ (71) 
+ Combining this with Eq. ( 69 ) proves the result.
+∎ 
+ For an isolated edge $q=(i,j)$ , the rows $g_{i}$ and $g_{j}$ anticommute locally on $q$ .
+Since they commute globally, their local restrictions must also anticommute on another column $r$ , which we call a mismatch partner of $q$ .
+This partner has degree at least three: a second degree- $2$ column on the same endpoints would make $q$ nonisolated.
+We choose a degree- $3$ partner whenever one is available and otherwise choose any partner of degree at least four. 
+ F.2 Stabilizer codes with distance at least three 
+ Theorem 22 . 
+ Let $G$ define an $[\![n,k,d;w]\!]$ stabilizer code with $k\geq 1$ , $d\geq 3$ , and $w\geq 4$ .
+Then 
+ $12n\leq(4w+1)(n-k)-1.$ 
+ (72) 
+ Proof. 
+ We first work on the active core and continue to denote its length and stabilizer rank by $n$ and $m$ .
+Set $\ell\coloneqq\dim L_{2}(G)$ .
+Choose an $L_{2}(G)$ -adapted basis by Lemma  19 , and set 
+ $A\coloneqq wm-(w-2)\ell-I\geq 0.$ 
+ (73) 
+ Since every column has degree at least two, 
+ $I=3n-e+t.$ 
+ (74) 
+ Let $c\coloneqq\ell-s\geq 0$ .
+Combining Eqs. ( 69 ), ( 73 ), and ( 74 ) gives 
+ $\Delta\coloneqq(2w+1)m-6n=(2w-5)\ell+b+c+2A+2t.$ 
+ (75) 
+ We next bound the number $M$ of isolated edges from above.
+Suppose that the chosen mismatch partner $r$ of an isolated edge $q$ has degree three.
+Choose a nonzero single-qubit Pauli on $r$ that commutes with the third row incident on $r$ .
+Its syndrome on the other two rows is nonzero and can therefore be matched by a unique single-qubit Pauli on $q$ .
+The product of these two Paulis is a weight- $2$ centralizer element and hence belongs to $L_{2}(G)$ .
+Let $G_{3}$ count the isolated edges assigned a degree- $3$ partner.
+The resulting stabilizers are linearly independent and are also independent of the star space $K$ : each acts on its own isolated edge, whereas $K$ vanishes on every isolated edge.
+Thus, 
+ $s+G_{3}\leq\ell.$ 
+ (76) 
+ Assign every remaining isolated edge to a partner of degree $r\geq 4$ , and let $\operatorname{occ}(q)$ denote the number of isolated edges assigned to column $q$ .
+Because isolated edges have pairwise disjoint endpoints, a degree- $r$ column can serve at most $\lfloor r/2\rfloor\leq 2(r-3)$ such edges.
+It follows that 
+ $M\leq G_{3}+2t\leq\ell-s+2t.$ 
+ (77) 
+ Combining Eqs. ( 70 ) and ( 77 ) yields 
+ $m\leq 2\ell+s+b+4t\leq 3\ell+b+4t.$ 
+ (78) 
+ By Eq. ( 78 ), we have 
+ $H\coloneqq 3\ell+b+4t-m\geq 0.$ 
+ (79) 
+ For $w\geq 4$ , Eq. ( 75 ) then gives 
+ $\Gamma\coloneqq(4w+1)m-12n=H+(4w-13)\ell+b+2c+4A\geq 0.$ 
+ (80) 
+ We now show that this inequality is strict.
+Suppose that $(4w+1)m-12n=0$ .
+Then equality holds in the preceding inequalities, giving 
+ $\ell=s=b=A=0,\quad e=M=\frac{m}{2},\quad t=\frac{m}{4}.$ 
+ (81) 
+ Thus, the degree- $2$ columns form a perfect matching on the generator rows.
+Since we chose a degree- $3$ mismatch partner whenever possible and $G_{3}\leq\ell-s=0$ , no matching edge has such a partner.
+The remaining $M=m/2=2t$ assignments therefore satisfy 
+ $M=\sum_{q}\operatorname{occ}(q)\leq\sum_{q}\left\lfloor\frac{r_{q}}{2}\right\rfloor\leq 2\sum_{q}(r_{q}-3)=2t,$ 
+ (82) 
+ where both sums run over columns of degree at least four.
+The second inequality is strict for every $r_{q}\geq 5$ .
+Equality also requires every column of degree at least four to receive an assignment.
+Thus every such column has degree four and is assigned exactly two matching edges.
+Consequently, the support of every degree- $4$ column is precisely the union of two disjoint matching edges, every row belongs to one degree- $2$ column and one degree- $4$ column, and every remaining column has degree three. 
+ Because $\ell=0$ , the three local labels in every degree- $3$ column must be $X,Y,Z$ in some order.
+Indeed, Lemma  19 (ii) excludes three identical labels.
+If instead the labels had the form $P,P,Q$ with $P\neq Q$ , the single-qubit error $P$ on this column would have a unit syndrome at the row labeled $Q$ .
+A single-qubit Pauli on that row’s degree- $2$ matching column has the same syndrome.
+Their product would then be a weight- $2$ stabilizer, contradicting $\ell=0$ . 
+ Fix a generator row.
+Summing, modulo two, its pairwise commutation equations with all other rows shows that the total number of local anticommutations involving this row is even.
+Its degree- $2$ column contributes one, whereas each degree- $3$ column contributes two.
+Its unique degree- $4$ column must therefore contribute an odd number.
+On the other hand, this degree- $4$ column consists of two matching pairs, and the two labels within each pair are distinct.
+Hence the multiplicities of its four Pauli labels are either $2+2$ or $2+1+1$ .
+A label of multiplicity $\mu$ has local anticommutation degree $4-\mu$ .
+In the first case, all four degrees are even; in the second, two are even and two are odd.
+The degrees therefore cannot be odd for all four rows, a contradiction.
+Thus, the nonnegative integer $(4w+1)m-12n$ is at least one. 
+ Finally, restore the $h$ weight- $1$ factors removed in Lemma  19 .
+If $n=n_{0}+h$ and $m=m_{0}+h$ , then 
+ $(4w+1)m-12n=\bigl[(4w+1)m_{0}-12n_{0}\bigr]+(4w-11)h\geq 1,$ 
+ (83) 
+ which proves Eq. ( 72 ) for the original code.
+∎ 
+ F.3 Stabilizer codes with distance at least four 
+ Theorem 23 . 
+ Let $G$ define an $[\![n,k,d;w]\!]$ stabilizer code with $k\geq 1$ , $d\geq 4$ , and $w\geq 4$ .
+Then 
+ $3n\leq w(n-k).$ 
+ (84) 
+ Proof. 
+ Again begin with the active core.
+By Lemma  19 , choose a basis whose first $\dim L_{2}(G)$ rows have weight at most two, whose next $\dim L_{3}(G)-\dim L_{2}(G)$ rows have weight at most three, and whose remaining $m-\dim L_{3}(G)$ rows have weight at most $w$ .
+Counting the row weights gives 
+ $I\leq wm-(w-3)\dim L_{3}(G)-\dim L_{2}(G).$ 
+ (85) 
+ The degree- $2$ star space has dimension $s\leq\dim L_{2}(G)$ . 
+ We next bound $M$ .
+As in the preceding proof, each chosen degree- $3$ partner gives a weight- $2$ stabilizer supported on the assigned isolated edge and its partner.
+Next, suppose that a degree- $4$ column $r$ is assigned two isolated edges $q_{1}=(i,j)$ and $q_{2}=(i^{\prime},j^{\prime})$ .
+For a local Pauli $P$ on $r$ , the syndrome isomorphisms on $q_{1}$ and $q_{2}$ provide unique local Paulis that cancel the syndrome of $P$ on the two endpoint pairs.
+Writing the resulting centralizer element as $F_{P}$ , we obtain a linear map 
+ $P\longmapsto F_{P}$ 
+ (86) 
+ from the two-dimensional single-qubit Pauli space modulo phases to centralizer elements supported on $q_{1}$ , $q_{2}$ , and $r$ .
+For $P\neq I$ , the mismatch condition makes the syndrome restriction to each endpoint pair nonzero, so $F_{P}$ has weight exactly three.
+Since $d\geq 4$ , $F_{P}$ is a stabilizer.
+The map is injective because its restriction to $r$ is $P$ , and its restriction to either $q_{1}$ or $q_{2}$ is also an isomorphism.
+We therefore obtain a two-dimensional subspace $U_{r}\subset L_{3}(G)$ . 
+ Let $G_{3}$ count the chosen degree- $3$ partners, and let $z$ count the degree- $4$ partners assigned two isolated edges.
+The star space, the $G_{3}$ one-dimensional subspaces, and the spaces $U_{r}$ form a direct sum.
+Indeed, the star space vanishes on isolated edges, whereas every other summand has an injective restriction to isolated edges used by no other summand.
+Hence, 
+ $s+G_{3}+2z\leq\dim L_{3}(G).$ 
+ (87) 
+ Let $y$ count the degree- $4$ partners assigned one isolated edge.
+A degree- $r\geq 5$ column receives at most $\lfloor r/2\rfloor\leq r-3$ isolated edges.
+Since each degree- $4$ column contributes one to $t$ , 
+ $M=G_{3}+y+2z+\sum_{r_{q}\geq 5}\operatorname{occ}(q),\quad y+\sum_{r_{q}\geq 5}\operatorname{occ}(q)\leq t.$ 
+ (88) 
+ Together with Eq. ( 87 ), this gives 
+ $M\leq\dim L_{3}(G)-s+t.$ 
+ (89) 
+ Combining this with Eq. ( 70 ) gives 
+ $m\leq 2\dim L_{3}(G)+s+b+2t.$ 
+ (90) 
+ Combining Eqs. ( 69 ), ( 74 ), ( 85 ), and ( 90 ), we obtain 
+ $\displaystyle 3n$ 
+ $\displaystyle=I+e-t$ 
+ (91) 
+ $\displaystyle\leq wm-(w-3)\dim L_{3}(G)-\dim L_{2}(G)+\frac{m-b+s}{2}-t$ 
+ (92) 
+ $\displaystyle\leq wm-(w-4)\dim L_{3}(G)-\dim L_{2}(G)+s$ 
+ (93) 
+ $\displaystyle\leq wm,$ 
+ (94) 
+ where the last inequality uses $w\geq 4$ and $s\leq\dim L_{2}(G)$ .
+This proves Eq. ( 84 ) on the active core.
+Restoring $h$ weight- $1$ factors increases $wm-3n$ by $(w-3)h\geq 0$ , so the same bound holds for the original code.
+∎ 
+ Lemma  13 gives $w\geq 4$ for $k\geq 1$ and $d\geq 3$ .
+Rearranging Eqs. ( 72 ) and ( 84 ) and using the integrality of $w$ gives the general-code bounds in Theorem  4 of the main text. 
+ F.4 CSS codes 
+ For CSS codes, we can choose pure $X$ - and $Z$ -generators without increasing the maximum weight. 
+ Lemma 24 . 
+ If $G$ is a CSS stabilizer group, then the optimal maximum generator weight is unchanged when the optimization is restricted to pure CSS generating sets; both optimizations give $\mathrm{W}(G)$ . 
+ Proof. 
+ In binary notation, write $G=G_{X}\oplus G_{Z}$ .
+Suppose an arbitrary basis of $G$ consists of elements $g_{i}=(x_{i},z_{i})$ with $\mathrm{wt}(g_{i})\leq w$ .
+Then $(x_{i},0)\in G_{X}$ and $(0,z_{i})\in G_{Z}$ , and each projection has weight at most $\mathrm{wt}(g_{i})$ .
+The projections span $G$ : for any pure $X$ - or $Z$ -stabilizer, projecting its expansion in the original basis gives an expansion in these projections.
+Extracting an independent basis from the projections therefore gives a pure CSS basis of maximum weight at most $w$ .
+The reverse inequality is immediate because pure CSS bases form a subset of all Pauli bases.
+∎ 
+ Theorem 25 . 
+ Let $G$ define a CSS $[\![n,k,d;w]\!]$ stabilizer code with $k\geq 1$ , $d\geq 3$ , and $w\geq 4$ .
+Then 
+ $4n\leq(w+1)(n-k)-(w-3)\dim L_{2}(G).$ 
+ (95) 
+ In particular, 
+ $\frac{k}{n}\leq\frac{w-3}{w+1}.$ 
+ (96) 
+ Proof. 
+ First consider the active core.
+Define $L_{2,X}\coloneqq L_{2}(G)\cap G_{X}$ and $L_{2,Z}\coloneqq L_{2}(G)\cap G_{Z}$ .
+Any mixed stabilizer of weight at most two has pure $X$ and $Z$ projections of weight at most two, so 
+ $L_{2}(G)=L_{2,X}\oplus L_{2,Z}.$ 
+ (97) 
+ Let $\ell_{X}\coloneqq\dim L_{2,X}$ , $\ell_{Z}\coloneqq\dim L_{2,Z}$ , and $\ell\coloneqq\ell_{X}+\ell_{Z}=\dim L_{2}(G)$ .
+By Lemma  24 , we may choose a pure CSS basis of weight at most $w$ , adapt it to pure bases of $L_{2,X}$ and $L_{2,Z}$ , and obtain 
+ $I\leq 2\ell+w(m-\ell)=wm-(w-2)\ell.$ 
+ (98) 
+ Write $m=m_{X}+m_{Z}$ , where $m_{X}$ and $m_{Z}$ are the numbers of $X$ - and $Z$ -rows, respectively, and let $a_{q}$ and $b_{q}$ be the corresponding numbers of rows incident on qubit $q$ .
+Lemma  19 (ii) gives $a_{q},b_{q}\geq 1$ .
+Define 
+ $s_{X}\coloneqq\#\{q:a_{q}=1\},\quad s_{Z}\coloneqq\#\{q:b_{q}=1\}.$ 
+ (99) 
+ Fix an $X$ -row $i$ and consider the columns on which it is the unique incident $X$ -row.
+The single-qubit $Z$ errors on these columns all have the same unit syndrome $\mathbf{e}_{i}$ .
+If at least one such column exists, their pairwise products span a space of weight- $2$ pure- $Z$ centralizer elements whose dimension is one less than the number of columns.
+Since $d\geq 3$ , these elements are stabilizers.
+The resulting spaces for distinct $X$ -rows are independent.
+There are at most $m_{X}$ such $X$ -rows, so 
+ $s_{X}-m_{X}\leq\ell_{Z}.$ 
+ (100) 
+ Interchanging $X$ and $Z$ gives 
+ $s_{Z}-m_{Z}\leq\ell_{X}.$ 
+ (101) 
+ Therefore, $s_{X}+s_{Z}\leq m+\ell$ .
+For each column, 
+ $a_{q}+b_{q}\geq 4-\mathbf{1}_{a_{q}=1}-\mathbf{1}_{b_{q}=1},$ 
+ (102) 
+ and hence 
+ $I\geq 4n-s_{X}-s_{Z}\geq 4n-m-\ell.$ 
+ (103) 
+ Combining Eqs. ( 98 ) and ( 103 ) proves Eq. ( 95 ) on the active core. 
+ If the active core $G_{0}$ was obtained by removing $h$ weight- $1$ stabilizer factors, then $n=n_{0}+h$ , $m=m_{0}+h$ , and $\dim L_{2}(G)=\dim L_{2}(G_{0})+h$ .
+Both sides of Eq. ( 95 ) increase by exactly $4h$ , so the refined inequality holds for the original code.
+Dropping the nonnegative correction $(w-3)\dim L_{2}(G)$ gives Eq. ( 96 ).
+Rearranging $4n\leq(w+1)(n-k)$ and using the integrality of $w$ gives $w\geq\left\lceil(3n+k)/(n-k)\right\rceil$ .
+Minimizing over CSS codes yields the corresponding check-weight bound in Theorem  4 of the main text.
+∎ 
+ The CSS bound is attained by surface codes constructed from complete graphs. 
+ Proposition 26 . 
+ For every integer $w\geq 4$ , there exists a CSS stabilizer code 
+ $\left[\!\left[\frac{w(w+1)}{2},\,\frac{w(w-3)}{2},\,3;w\right]\!\right]$ 
+ (104) 
+ that attains equality in Eq. ( 95 ), with $\dim L_{2}(G)=0$ . 
+ Proof. 
+ Set $N\coloneqq w+1$ , and take a self-dual cellular embedding of the complete graph $K_{N}$ in a closed surface.
+An orientable self-dual embedding exists for $N=5$   [ 35 ] , and a nonorientable self-dual embedding exists for every $N\geq 6$   [ 36 ] .
+The binary construction below applies to either type of surface.
+Orientable complete-graph subfamilies and specific nonorientable instances have also appeared in the surface-code literature  [ 35 , 95 ] . 
+ Place one qubit on each edge.
+Let the $X$ -checks be the vertex stars of the primal $K_{N}$ , and let the $Z$ -checks be the face boundaries, equivalently the vertex stars of the dual $K_{N}$ .
+The cellular boundary relation gives CSS orthogonality.
+Since the primal and dual graphs are both connected, each incidence matrix has rank $N-1=w$ over $\mathbb{F}_{2}$ .
+Therefore, 
+ $n=|E(K_{N})|=\binom{N}{2}=\frac{w(w+1)}{2},\quad m=2w,\quad k=n-m=\frac{w(w-3)}{2}.$ 
+ (105) 
+ Both graphs are simple and $w$ -regular, so every displayed check has weight $w$ , and neither the primal nor the dual cycle space contains a nonzero vector of weight one or two.
+The support of a mixed centralizer contains the support of each nonzero pure component, so the CSS distance is at least three. 
+ The cycle space of $K_{N}$ is generated by triangles and has dimension 
+ $\binom{N}{2}-(N-1)=\frac{w(w-1)}{2}>w\quad(w\geq 4),$ 
+ (106) 
+ whereas the face-boundary stabilizer space has dimension $w$ .
+Thus at least one triangle is a weight- $3$ logical operator, giving $d=3$ . 
+ Finally, every nonzero $X$ -stabilizer is a nonzero cut of the primal $K_{N}$ and hence has weight at least $N-1=w$ ; the same conclusion holds for $Z$ -stabilizers in the dual graph.
+The support of a mixed stabilizer contains the support of each nonzero component and therefore also has weight at least $w$ .
+Together with the weight- $w$ generating set, this gives $\mathrm{W}(G)=w$ and $\dim L_{2}(G)=0$ .
+Substitution yields 
+ $4n=(w+1)m,$ 
+ (107) 
+ so the CSS bound is saturated.
+Tensor products of arbitrarily many copies give an infinite tight family for each fixed $w$ .
+∎ 
+ Appendix G Weight enumerators and linear programming bounds 
+ Definition 6 ( [ 31 ] ) . 
+ Let $\Pi$ be a projector from the $n$ -qubit Hilbert space to a rank- $K$ subspace.
+Define 
+ $\displaystyle A_{j}$ 
+ $\displaystyle\coloneqq\frac{1}{K^{2}}\sum_{P\in\hat{\mathcal{P}}_{n},\mathrm{wt}(P)=j}\left|\Tr(P\Pi)\right|^{2},$ 
+ (108) 
+ $\displaystyle B_{j}$ 
+ $\displaystyle\coloneqq\frac{1}{K}\sum_{P\in\hat{\mathcal{P}}_{n},\mathrm{wt}(P)=j}\Tr(P\Pi P\Pi),$ 
+ (109) 
+ $\displaystyle Sh_{j}$ 
+ $\displaystyle\coloneqq\frac{1}{K}\sum_{P\in\hat{\mathcal{P}}_{n},\mathrm{wt}(P)=j}\Tr(P\Pi PY^{\otimes n}\Pi^{*}Y^{\otimes n}),$ 
+ (110) 
+ where $\Pi^{*}$ is the complex conjugate of $\Pi$ . We call $A_{j}$ ’s the weight enumerators for $\Pi$ .
+Denote $\vec{A}=(A_{0},A_{1},\cdots,A_{n})^{\mathrm{T}}$ , $\vec{B}=(B_{0},B_{1},\cdots,B_{n})^{\mathrm{T}}$ , and $\vec{Sh}=(Sh_{0},Sh_{1},\cdots,Sh_{n})^{\mathrm{T}}$ . 
+ For any projector $\Pi$ , we have  [ 31 ] : i) $A_{0}=B_{0}=1$ , ii) $B_{j}\geq A_{j}\geq 0$ , iii) $\Pi$ has distance $d$ iff $A_{j}=B_{j}$ for $j<d$ , and iv) $Sh_{j}\geq 0$ . 
+ Define $(n+1)\times(n+1)$ matrices $M$ and $\widetilde{M}$ by 
+ $M_{ij}=P_{i}(j;n),\quad\widetilde{M}_{ij}=(-1)^{j}P_{i}(j;n),$ 
+ (111) 
+ where $i,j=0,1,\cdots,n$ , and $P_{\cdot}(\cdot,\cdot)$ is the Krawtchouk polynomial defined by 
+ $P_{j}(z;n)=\sum_{m=0}^{\min\{z,j\}}(-1)^{m}3^{j-m}\binom{n-z}{j-m}\binom{z}{m}.$ 
+ (112) 
+ The quantum MacWilliams identity  [ 47 ] states that 
+ $\vec{B}=\frac{K}{2^{n}}M\vec{A},$ 
+ (113) 
+ and $\vec{Sh}$ can also be determined from $\vec{A}$ by  [ 48 , 49 ] 
+ $\vec{Sh}=\frac{K}{2^{n}}\widetilde{M}\vec{A}.$ 
+ (114) 
+ Therefore, if there exists an $n$ -qubit quantum code with logical dimension $K$ and distance $d$ , then the following linear programming problem has a feasible solution: 
+ Find 
+ $\displaystyle A_{0},A_{1},\cdots,A_{n}$ 
+ (115a) 
+ s.t. 
+ $\displaystyle A_{0}=1,\,A_{1}\geq 0,\cdots,A_{n}\geq 0,$ 
+ (115b) 
+ $\displaystyle\frac{K}{2^{n}}M[:d]\vec{A}=\vec{A}[:d],$ 
+ (115c) 
+ $\displaystyle\frac{K}{2^{n}}M[d:]\vec{A}\geq\vec{A}[d:],$ 
+ (115d) 
+ $\displaystyle\widetilde{M}\vec{A}\geq 0.$ 
+ (115e) 
+ Here $[:d]$ means taking the first $d$ rows (row 0 to row $d-1$ ) of a matrix, and $[d:]$ means taking the rest rows. 
+ For an $[\![n,k]\!]$ stabilizer code with stabilizer group $G$ , its weight enumerators satisfy  [ 31 ] 
+ $A_{j}=\left|\{g\in G:\mathrm{wt}(g)=j\}\right|\quad\text{for}\quad j=0,\cdots,n.$ 
+ (116) 
+ An interesting observation is the following, which can be proved using the quantum MacWilliams identity  [ 47 ] . 
+ Proposition 27 . 
+ Suppose an $n$ -qubit stabilizer code has $d\geq 2$ , then the average weight of the whole stabilizer group is $\frac{1}{4}(3n-A_{1})$ , where $A_{1}$ is the number of weight-1 elements in its stabilizer group. 
+ Appendix H Linear constraints from weight 
+ H.1 Main constraints 
+ Suppose there exists an $[\![n,k,d;w]\!]$ stabilizer code with stabilizer group $G$ .
+Let $A_{0},A_{1},\cdots,A_{n}$ be the weight enumerators for this code. 
+ We pick a weight-optimal generating set $\{g_{1},\cdots,g_{n-k}\}$ for $G$ , where $\mathrm{wt}(g_{1})\leq\cdots\leq\mathrm{wt}(g_{n-k})$ . By definition, we have $\mathrm{wt}(g_{n-k})=w$ . 
+ Let $y$ be the numbers of elements in $\{g_{1},\cdots,g_{n-k}\}$ with weight $=w$ , satisfying $1\leq y\leq n-k$ .
+We have $\mathrm{wt}(g_{1})\leq\cdots\leq\mathrm{wt}(g_{n-k-y})<w=\mathrm{wt}(g_{n-k-y+1})=\cdots=\mathrm{wt}(g_{n-k})$ .
+Therefore, we have the constraint 
+ $A_{w}\geq y.$ 
+ (117) 
+ We now show that 
+ $\sum_{i=0}^{w-1}A_{i}\leq 2^{n-k-y}.$ 
+ (118) 
+ Suppose on the contrary that $\sum_{i=0}^{w-1}A_{i}>2^{n-k-y}$ , then we can find a generating set $\{g_{1}^{\prime}\cdots,g_{n-k}^{\prime}\}$ of $G$ such that $\mathrm{wt}(g_{1}^{\prime})\leq\cdots\leq\mathrm{wt}(g^{\prime}_{n-k-y+1})<w$ . However, notice that $\mathrm{wt}(g_{n-k-y+1})=w$ , this contradicts the “optimality” of $\{g_{1},\cdots,g_{n-k}\}$ .
+As a special case, if $y=n-k$ , ( 118 ) means $A_{1}=\cdots=A_{w-1}=0$ . 
+ For $p=0,...,n-k-y$ and $q=0,...,y$ , an element in $G$ that can be written as the product of $p$ elements in $\{g_{1},\cdots,g_{n-k-y}\}$ (weight $\leq w-1$ ) and $q$ elements in $\{g_{n-k-y+1},\cdots,g_{n-k}\}$ (weight $=w$ ) has weight $\leq p(w-1)+qw$ .
+Therefore, for every $(p,q)\in\{0,\cdots,n-k-y\}\times\{0,\cdots,y\}$ , there exist $\binom{n-k-y}{p}\binom{y}{q}$ elements in $G$ that have weight $\leq p(w-1)+qw$ .
+For any $M=w-1,\cdots,n$ , we have 
+ $\sum_{m=0}^{M}A_{m}\geq\sum_{p=0}^{n-k-y}\sum_{q=0}^{y}\mathbf{1}_{p(w-1)+qw\leq M}\binom{n-k-y}{p}\binom{y}{q}.$ 
+ (119) 
+ Here $\mathbf{1}$ denotes the indicator function. 
+ Therefore, if an $[\![n,k,d;w]\!]$ stabilizer code exists, then there exists a $1\leq y\leq n-k$ such that ( 117 )–( 119 ) are satisfied. 
+ Notice that, if for an $[\![n,k,d;w]\!]$ stabilizer code, $w$ satisfies $w=\lceil\frac{2n}{n-k}\rceil$ , then by $d\geq 2$ (see the proof of Theorem  4 in the main text) we must have $wy+(w-1)(n-k-y)\geq 2n$ , implying $y\geq 2n-(w-1)(n-k)$ . 
+ H.2 Stabilizer code constraint 
+ For an $[\![n,k]\!]$ stabilizer code, write $G=\langle S\rangle$ with $\left|S\right|=n-k$ . If all elements in $S$ have even weights, then all elements in $G$ have even weights; if there exists an element in $S$ with odd weight, then half of the elements in $G$ have even weights.
+Therefore, for an $[\![n,k]\!]$ stabilizer code, one has 
+ $\text{either}\quad\sum_{i=0}^{\lfloor n/2\rfloor}A_{2i}=2^{n-k-1}\quad\text{or}\quad\sum_{i=0}^{\lfloor n/2\rfloor}A_{2i}=2^{n-k}.$ 
+ (120) 
+ Furthermore, if for an $[\![n,k,d;w]\!]$ stabilizer code, $w$ is odd, then 
+ $\sum_{i=0}^{\lfloor n/2\rfloor}A_{2i}=2^{n-k-1}.$ 
+ (121) 
+ If for an $[\![n,k,d;w]\!]$ stabilizer code, $w$ is even, and $y=n-k$ (where $y$ is the number of elements in a weight-optimal generating set that has weight $w$ ), then 
+ $\sum_{i=0}^{\lfloor n/2\rfloor}A_{2i}=2^{n-k}.$ 
+ (122) 
+ H.3 $A_{1}=0$ constraint 
+ Suppose there exists an $[\![n,k,d;w]\!]$ stabilizer code with stabilizer group $G$ and enumerator $A_{1}>0$ .
+By Lemma  8 , there exists an $[\![n-A_{1},k,d;w]\!]$ stabilizer code, thus there also exists an $[\![n-1,k,d;w]\!]$ stabilizer code. 
+ Therefore, suppose $w<\mathrm{W}_{\!\mathrm{opt}}(n-1,k,d)$ and there exists an $[\![n,k,d;w]\!]$ stabilizer code, then we must have the constraint 
+ $A_{1}=0.$ 
+ (123) 
+ In practice, $w<\mathrm{W}_{\!\mathrm{opt}}(n-1,k,d)$ can be inferred from $w<\mathrm{W}_{\!\mathrm{LB}}(n-1,k,d)$ , where $\mathrm{W}_{\!\mathrm{LB}}\leq\mathrm{W}_{\!\mathrm{opt}}$ is an efficiently computable lower bound. 
+ H.4 Constraint imposed by generators’ overlap 
+ If two commuting Pauli strings $P$ and $Q$ have overlap in their supports, then we have $\mathrm{wt}(PQ)\leq\mathrm{wt}(P)+\mathrm{wt}(Q)-2$ . 
+ Suppose $G$ is an $[\![n,k,d;w]\!]$ stabilizer code that is not a simple product of smaller codes.
+we pick a generating set $\{g_{1},\cdots,g_{n-k}\}$ for $G$ , with $\mathrm{wt}(g_{1})\leq\cdots\leq\mathrm{wt}(g_{n-k})=w$ .
+Form the overlap graph on these generators: the $n-k$ vertices correspond to the $g_{i}$ ’s, and we place an edge between $g_{i}$ and $g_{j}$ iff their supports overlap.
+This graph must be connected; otherwise the generators split into two disjoint sets, and the code would factor.
+A connected graph on $n-k$ vertices has at least $n-k-1$ edges.
+Therefore, for all the $\binom{n-k}{2}$ pairs of generators, at least $n-k-1$ pairs are overlapped, so their product satisfies $1\leq$ weight $\leq 2w-2$ .
+Note that the $n-k$ generators satisfies $1\leq$ weight $\leq w\leq 2w-2$ .
+Consequently, we have the constraint 
+ $\sum_{i=1}^{\min\{2w-2,n\}}A_{i}\geq(n-k)+(n-k-1).$ 
+ (124) 
+ Notice that the number $n-k-1$ cannot be improved without further information about the code, since for a $[\![4,2,2;4]\!]$ code, there are $n-k=2$ generators and $n-k-1=1$ edge. 
+ We give a necessary condition for an $[\![n,k,d;w]\!]$ stabilizer code to factorize into smaller codes.
+Suppose an $[\![n,k,d;w]\!]$ code can be written as a tensor product of $T\geq 2$ codes with parameters
+ $[\![n_{i},k_{i},d_{i};w_{i}]\!]$ , $i=1,\cdots,T$ , where $1\leq n_{i}\leq n-1$ , and 
+ $n=n_{1}+\cdots+n_{T},\quad k=k_{1}+\cdots+k_{T}.$ 
+ (125) 
+ By Lemma  7 , we know $d_{i}\geq d$ , $w_{i}\leq w$ .
+Then, there exists an $i$ such that the code $[\![n_{i},k_{i},d_{i};w_{i}]\!]$ has rate $k_{i}/n_{i}\geq k/n$ .
+Therefore, there must exist a stabilizer code with parameters $[\![n^{\prime},k^{\prime},d^{\prime};w^{\prime}]\!]$ with $1\leq n^{\prime}\leq n-1$ , $k^{\prime}/n^{\prime}\geq k/n$ , $d^{\prime}\geq d$ , $w^{\prime}\leq w$ . 
+ If all codes with size $1\leq n^{\prime}\leq n-1$ with distance $d^{\prime}\geq d$ and weight $w^{\prime}\leq w$ have code rate $k^{\prime}/n^{\prime}<k/n$ , then we know that any $[\![n,k,d;w]\!]$ code, if exists, cannot be factorized into tensor products of smaller codes.
+Suppose $\mathrm{W}_{\!\mathrm{LB}}\leq\mathrm{W}_{\!\mathrm{opt}}$ is an efficiently computable lower bound for $\mathrm{W}_{\!\mathrm{opt}}$ . Then 
+ $\displaystyle\begin{aligned} &\big\{(n^{\prime},k^{\prime}):\;1\leq n^{\prime}\leq n-1,\ \exists\,d^{\prime}\geq d,\\
+&\quad w^{\prime}\leq w,\ \text{and an }[\![n^{\prime},k^{\prime},d^{\prime};w^{\prime}]\!]\ \text{code}\big\}\end{aligned}$ 
+ (126) 
+ $\displaystyle\begin{aligned} =&\big\{(n^{\prime},k^{\prime}):\;1\leq n^{\prime}\leq n-1,\ \exists\,d^{\prime}\geq d\\
+&\quad\text{such that}\ \mathrm{W}_{\!\mathrm{opt}}(n^{\prime},k^{\prime},d^{\prime})\leq w\big\}\end{aligned}$ 
+ (127) 
+ $\displaystyle\begin{aligned} \subset&\big\{(n^{\prime},k^{\prime}):\;1\leq n^{\prime}\leq n-1,\ \exists\,d^{\prime}\geq d\\
+&\quad\text{such that}\ \mathrm{W}_{\!\mathrm{LB}}(n^{\prime},k^{\prime},d^{\prime})\leq w\big\}=:R_{d,w}(n).\end{aligned}$ 
+ (128) 
+ Equality ( 126 )=( 127 ) holds by the definition of $\mathrm{W}_{\!\mathrm{opt}}$ (recall $\mathrm{W}_{\!\mathrm{opt}}(n^{\prime},k^{\prime},d^{\prime})=\infty$ if no
+ $[\![n^{\prime},k^{\prime},d^{\prime}]\!]$ code exists).
+Consequently, if 
+ $r_{d,w}(n)\coloneqq\max_{(n^{\prime},k^{\prime})\in R_{d,w}(n)}k^{\prime}/n^{\prime}<k/n,$ 
+ (129) 
+ then any $[\![n,k,d;w]\!]$ code (if it exists) cannot be factorized into tensor products of smaller codes.
+Notice that $r_{d,w}(n)$ is efficiently computable. 
+ H.5 Summary 
+ We summarize the linear constraints in the above subsections. 
+ Assume there is an $[\![n,k,d;w]\!]$ stabilizer code. Then there exists an admissible choice of 
+ $\displaystyle y\in\big\{\max\{1,2n-(w-1)(n-k)\},\cdots,n-k\big\},$ 
+ (130) 
+ $\displaystyle\mathrm{parity}\in\{0,1\},$ 
+ (131) 
+ $\displaystyle b_{\mathrm{single}},\,b_{\mathrm{overlap}}\in\{0,1\},$ 
+ (132) 
+ such that the following linear program $\mathrm{LP}(n,k,d;w;y,\mathrm{parity},b_{\mathrm{single}},b_{\mathrm{overlap}})$ is feasible in the variables $A_{0},\cdots,A_{n}$ : 
+ Find 
+ $\displaystyle A_{0},A_{1},\cdots,A_{n}\in\mathbb{R}$ 
+ (133a) 
+ s.t. 
+ Constraints ( 115b )-( 115e ) hold, 
+ (133b) 
+ $\displaystyle A_{w}\geq y,$ 
+ (133c) 
+ $\displaystyle A_{0}+\cdots+A_{w-1}\leq 2^{n-k-y},$ 
+ (133d) 
+ $\displaystyle\begin{aligned} &\sum_{m=0}^{M}A_{m}\geq\sum_{p=0}^{n-k-y}\sum_{q=0}^{y}\mathbf{1}_{p(w-1)+qw\leq M}\times\\
+&\;\binom{n-k-y}{p}\binom{y}{q},\text{ for }M=w-1,\cdots,n-1,\\
+\end{aligned}$ 
+ (133e) 
+ $\displaystyle\sum_{i=0}^{\lfloor n/2\rfloor}A_{2i}=2^{n-k-\mathrm{parity}},$ 
+ (133f) 
+ $\displaystyle b_{\text{single}}\cdot A_{1}=0,$ 
+ (133g) 
+ $\displaystyle b_{\text{overlap}}\cdot\Big[\sum_{i=1}^{\min\{2w-2,n\}}A_{i}-(2n-2k-1)\Big]\geq 0.$ 
+ (133h) 
+ Constraints ( 115b )-( 115e ) are those that must hold if there exists an $[\![n,k,d]\!]$ code.
+The admissible choices of $\mathrm{parity}$ , $b_{\mathrm{single}}$ , and $b_{\mathrm{overlap}}$ are limited for certain parameter candidate $[\![n,k,d;w]\!]$ , given by: 
+ $\mathrm{parity}=\begin{cases}1,&\text{if }w\text{ is odd},\\
+0,&\text{if }w\text{ is even and }y=n-k,\\
+\text{either }0\text{ or }1,&\text{otherwise},\end{cases}$ 
+ (134) 
+ and 
+ $\displaystyle b_{\mathrm{single}}$ 
+ $\displaystyle=\mathbf{1}_{w<\mathrm{W}_{\!\mathrm{LB}}(n-1,k,d)},$ 
+ (135) 
+ $\displaystyle b_{\mathrm{overlap}}$ 
+ $\displaystyle=\mathbf{1}_{r_{d,w}(n)<k/n}.$ 
+ (136) 
+ If this LP is infeasible for all admissible choices of
+ $y$ , $\mathrm{parity}$ , $b_{\mathrm{single}}$ , and $b_{\mathrm{overlap}}$ , then no $[\![n,k,d;w]\!]$ stabilizer code exists. 
+ Theorem 28 . 
+ Fix integers $(n,k,d)$ and a candidate generator weight $w$ .
+Let $\mathrm{LP}(n,k,d;w;y,\mathrm{parity},b_{\mathrm{single}},b_{\mathrm{overlap}})$ denote the feasibility problem
+( 133 ) in the variables $A_{0},\cdots,A_{n}$ , where the discrete parameters are required to satisfy 
+ $y\in\{\max\{1,2n-(w-1)(n-k)\},\cdots,n-k\},\quad\mathrm{parity}\in\{0,1\},\quad b_{\mathrm{single}},b_{\mathrm{overlap}}\in\{0,1\},$ 
+ (137) 
+ together with the admissibility rules for $\mathrm{parity}$ and the definitions of $b_{\mathrm{single}}=\mathbf{1}_{w<\mathrm{W}_{\!\mathrm{LB}}(n-1,k,d)}$ and $b_{\mathrm{overlap}}=\mathbf{1}_{r_{d,w}(n)<k/n}$ .
+If for every admissible choice of $(y,\mathrm{parity},b_{\mathrm{single}},b_{\mathrm{overlap}})$ the problem $\mathrm{LP}(n,k,d;w;y,\mathrm{parity},b_{\mathrm{single}},b_{\mathrm{overlap}})$ is infeasible, then there is no $[\![n,k,d;w]\!]$ stabilizer code. 
+ Appendix I Finite-length lower bounds in the rate–distance plane 
+ Figure 4: Code rate $k/n$ versus relative distance $d/n$ for the finite-length lower-bound data. (a) All points, colored by the lower-bound value $w\leq 11$ , with points having $w>11$ shown in gray. (b) The subset with $4\leq w\leq 11$ , separated by $w$ and colored by block length $n$ . 
+ Fig.  4 maps the finite-length lower bound $\mathrm{W}_{\!\mathrm{LB}}(n,k,d)$ in the rate–relative-distance plane. The upper edge of each $w$ band follows the rate ceiling $k/n\leq 1-2/w$ from Theorem  4 in the main text, while its downward slope with $d/n$ shows the additional restriction imposed by distance. In panel (b), the larger- $n$ points trace these bands more sharply, whereas the scattered small- $n$ points reveal stronger finite-size and integrality effects. 
+ Appendix J Low-weight code constructions 
+ $[\![4,1,2;3]\!]$ : $\langle XXXI,IYYY,ZIZZ\rangle$ 
+ $[\![4,2,2;4]\!]$ : $\langle XXXX,ZZZZ\rangle$ 
+ $[\![5,1,2;3]\!]$ : $[\![4,1,2;3]\!]\otimes[\![1,0]\!]$ 
+ $[\![5,2,2;4]\!]$ : $[\![4,2,2;4]\!]\otimes[\![1,0]\!]$ 
+ $[\![5,1,3;4]\!]$ : $\langle XZZXI,IXZZX,XIXZZ,ZXIXZ\rangle$ 
+ $[\![6,1,2;3]\!]$ : $[\![4,1,2;3]\!]\otimes[\![2,0]\!]$ 
+ $[\![6,2,2;4]\!]$ : $[\![4,2,2;4]\!]\otimes[\![2,0]\!]$ 
+ $[\![6,3,2;4]\!]$ : $\langle XXXXII,IIYYYY,ZZIIZZ\rangle$ 
+ $[\![6,4,2;6]\!]$ : $\langle XXXXXX,ZZZZZZ\rangle$ 
+ $[\![6,1,3;4]\!]$ : $[\![5,1,3;4]\!]\otimes[\![1,0]\!]$ 
+ $[\![7,1,2;3]\!]$ : $[\![4,1,2;3]\!]\otimes[\![3,0]\!]$ 
+ $[\![7,2,2;4]\!]$ : $[\![4,2,2;4]\!]\otimes[\![3,0]\!]$ 
+ $[\![7,3,2;4]\!]$ : $[\![6,3,2;4]\!]\otimes[\![1,0]\!]$ 
+ $[\![7,4,2;6]\!]$ : $[\![6,4,2;6]\!]\otimes[\![1,0]\!]$ 
+ $[\![7,1,3;4]\!]$ : $[\![5,1,3;4]\!]\otimes[\![2,0]\!]$ 
+ $[\![8,1,2;3]\!]$ : $[\![4,1,2;3]\!]\otimes[\![4,0]\!]$ 
+ $[\![8,2,2;3]\!]$ : $[\![4,1,2;3]\!]^{\otimes 2}$ 
+ $[\![8,3,2;4]\!]$ : $[\![6,3,2;4]\!]\otimes[\![2,0]\!]$ 
+ $[\![8,4,2;4]\!]$ : $[\![4,2,2;4]\!]^{\otimes 2}$ 
+ $[\![8,5,2;6]\!]$ : $\langle XXXXXXII,IIYYYYYY,ZZIIZZZZ\rangle$ 
+ $[\![8,6,2;8]\!]$ : $\langle XXXXXXXX,ZZZZZZZZ\rangle$ 
+ $[\![8,1,3;4]\!]$ : $[\![5,1,3;4]\!]\otimes[\![3,0]\!]$ 
+ $[\![8,2,3;4]\!]$ :
+ $\langle ZIIIIYZY,IIIZXIXZ,ZZIYYIII,IZXIIXIZ,IXZIZIZI,XIZZIZII\rangle$   [ 96 ] 
+ $[\![8,3,3;6]\!]$ : $\langle XIZIYZXY,ZIZXIYYX,IXZZYXYI,IZIYZXXY,IIXYXZYZ\rangle$   [ 51 ] 
+ $[\![9,1,2;3]\!]$ : $[\![4,1,2;3]\!]\otimes[\![5,0]\!]$ 
+ $[\![9,2,2;3]\!]$ : $[\![4,1,2;3]\!]^{\otimes 2}\otimes[\![1,0]\!]$ 
+ $[\![9,3,2;4]\!]$ : $[\![6,3,2;4]\!]\otimes[\![3,0]\!]$ 
+ $[\![9,4,2;4]\!]$ : $[\![4,2,2;4]\!]^{\otimes 2}\otimes[\![1,0]\!]$ 
+ $[\![9,5,2;5]\!]$ : $\langle IIIIXXXXX,IIZZXYYII,ZZIXZIIIZ,YYXIZIIZI\rangle$   [ 96 ] 
+ $[\![9,6,2;7]\!]$ : $\langle IIIXXXXXX,XXXIIZZZZ,ZZZZZIIZY\rangle$   [ 96 ] 
+ $[\![9,1,3;4]\!]$ : $[\![5,1,3;4]\!]\otimes[\![4,0]\!]$ 
+ $[\![9,2,3;4]\!]$ : $[\![8,2,3;4]\!]\otimes[\![1,0]\!]$ 
+ $[\![9,3,3;5]\!]$ : $\langle IIIIXXXXX,IXIZYIZXI,IYYIIXIZY,XZXIXXIII,YIIZIYIXY,ZIYYIIYIY\rangle$   [ 96 ] 
+ $[\![10,1,2;3]\!]$ : $[\![4,1,2;3]\!]\otimes[\![6,0]\!]$ 
+ $[\![10,2,2;3]\!]$ : $[\![4,1,2;3]\!]^{\otimes 2}\otimes[\![2,0]\!]$ 
+ $[\![10,3,2;4]\!]$ : $[\![6,3,2;4]\!]\otimes[\![4,0]\!]$ 
+ $[\![10,4,2;4]\!]$ : $[\![4,2,2;4]\!]^{\otimes 2}\otimes[\![2,0]\!]$ 
+ $[\![10,5,2;4]\!]$ : $[\![6,3,2;4]\!]\otimes[\![4,2,2;4]\!]$ 
+ $[\![10,6,2;6]\!]$ : $\langle XXXXXXIIII,ZZZZZZIIII,IIIIXXXXXX,IIIIZZZZZZ\rangle$ 
+ $[\![10,7,2;7]\!]$ : $\langle XXXXXXXIII,IIIYYYYYYY,ZZZIIIZZZZ\rangle$ 
+ $[\![10,8,2;10]\!]$ : $\langle XXXXXXXXXX,ZZZZZZZZZZ\rangle$ 
+ $[\![10,1,3;4]\!]$ : $[\![5,1,3;4]\!]\otimes[\![5,0]\!]$ 
+ $[\![10,2,3;4]\!]$ : $[\![8,2,3;4]\!]\otimes[\![2,0]\!]$ 
+ $[\![10,3,3;5]\!]$ : $[\![9,3,3;5]\!]\otimes[\![1,0]\!]$ 
+ $[\![10,4,3;7]\!]$ (not known to be optimal):  [ 97 , Fig. 11] 
+ $[\![10,1,4;6]\!]$ (not known to be optimal): The below $[\![10,2,4;6]\!]$ code plus a weight 4 logical Pauli. 
+ $[\![10,2,4;6]\!]$ (not known to be optimal): $\langle XIIIXIYZZY,ZIIIXYIYXZ,IXIIYZYIZX,IZIIIZZZYY,IIXIIXZXXZ,\allowbreak IIZIZIYYXX,IIIXYZZYXI,IIIZXYXZYI\rangle$   [ 51 ] 
+ $[\![11,1,2;3]\!]$ : $[\![4,1,2;3]\!]\otimes[\![7,0]\!]$ 
+ $[\![11,2,2;3]\!]$ : $[\![4,1,2;3]\!]^{\otimes 2}\otimes[\![3,0]\!]$ 
+ $[\![11,3,2;4]\!]$ : $[\![6,3,2;4]\!]\otimes[\![5,0]\!]$ 
+ $[\![11,4,2;4]\!]$ : $[\![4,2,2;4]\!]^{\otimes 2}\otimes[\![3,0]\!]$ 
+ $[\![11,5,2;4]\!]$ : $[\![6,3,2;4]\!]\otimes[\![4,2,2;4]\!]\otimes[\![1,0]\!]$ 
+ $[\![11,6,2;5]\!]$ : $\langle IIIIIIXXXXI,IIIIIXZZZZI,IIIXXZIIIXX,XXXIZIIIIIZ,ZZZZIIIIIIY\rangle$ 
+ $[\![11,7,2;6]\!]$ : $\langle XXXXIIIIIXX,IIIIXXXXXIX,ZZIIIZIIIZZ,IIZZZIZZZII\rangle$ 
+ $[\![11,8,2;8]\!]$ : $\langle IIIIXXXXXXZ,XXXXZZZIIIX,ZZZZIIIZZZX\rangle$ 
+ $[\![11,1,3;4]\!]$ : $[\![5,1,3;4]\!]\otimes[\![6,0]\!]$ 
+ $[\![11,2,3;4]\!]$ : $[\![8,2,3;4]\!]\otimes[\![3,0]\!]$ 
+ $[\![11,3,3;5]\!]$ (not known to be optimal): $[\![9,3,3;5]\!]\otimes[\![2,0]\!]$ 
+ $[\![11,4,3;7]\!]$ (not known to be optimal): $[\![10,4,3;7]\!]\otimes[\![1,0]\!]$ 
+ $[\![11,5,3;8]\!]$ (not known to be optimal): $\langle XIYIXYXXYZI,ZIXIZXZZXYI,IXXIIYYZZZZ,IZZIIXXYYYY,\allowbreak IIIXXZZYYYY,IIIZZYYXXXX\rangle$   [ 51 ] 
+ $[\![11,1,4;6]\!]$ (not known to be optimal): $[\![10,1,4;6]\!]\otimes[\![1,0]\!]$ 
+ $[\![11,2,4;6]\!]$ (not known to be optimal): $[\![10,2,4;6]\!]\otimes[\![1,0]\!]$ 
+ $[\![11,1,5;6]\!]$ : $\langle XIIIIXZZIXX,ZIIIIZXYYIX,IXIIIXZYZIY,IZIIIZZZYYI,IIXIIXZXXZI,IIZIIZYIYZZ,\allowbreak IIIXIXYIXXY,IIIZIZIZXZX,IIIIXXXIZZX,IIIIZZIYZYZ\rangle$   [ 51 ] 
+ $[\![12,1,2;3]\!]$ : $[\![4,1,2;3]\!]\otimes[\![8,0]\!]$ 
+ $[\![12,2,2;3]\!]$ : $[\![4,1,2;3]\!]^{\otimes 2}\otimes[\![4,0]\!]$ 
+ $[\![12,3,2;3]\!]$ : $[\![4,1,2;3]\!]^{\otimes 3}$ 
+ $[\![12,4,2;4]\!]$ : $[\![4,2,2;4]\!]^{\otimes 2}\otimes[\![4,0]\!]$ 
+ $[\![12,5,2;4]\!]$ : $[\![6,3,2;4]\!]\otimes[\![4,2,2;4]\!]\otimes[\![2,0]\!]$ 
+ $[\![12,6,2;4]\!]$ : $[\![6,3,2;4]\!]^{\otimes 2}$ 
+ $[\![12,7,2;6]\!]$ : $[\![11,7,2;6]\!]\otimes[\![1,0]\!]$ 
+ $[\![12,8,2;6]\!]$ : $\langle XXXXIIIIIIXX,IIIIXXXXXXII,ZZIIZZIIZZII,IIZZIIZZIIZZ\rangle$ 
+ $[\![12,9,2;8]\!]$ :
+ $\langle XXXXXXXXIIII,IIIIYYYYYYYY,ZZZZIIIIZZZZ\rangle$ 
+ $[\![12,1,3;4]\!]$ : $[\![5,1,3;4]\!]\otimes[\![7,0]\!]$ 
+ $[\![12,2,3;4]\!]$ : $[\![8,2,3;4]\!]\otimes[\![4,0]\!]$ 
+ $[\![12,3,3;5]\!]$ (not known to be optimal): $[\![9,3,3;5]\!]\otimes[\![3,0]\!]$ 
+ $[\![12,4,3;7]\!]$ (not known to be optimal): $[\![10,4,3;7]\!]\otimes[\![2,0]\!]$ 
+ $[\![12,5,3;8]\!]$ (not known to be optimal): $[\![11,5,3;8]\!]\otimes[\![1,0]\!]$ 
+ $[\![12,6,3;10]\!]$ (not known to be optimal): $\langle XIIYIXIZYXYX,ZIIXIZIYXZXZ,IXIYZYYXIZZI,IZIXYXXZIYYI,\allowbreak IIXXXXXXXXXX,IIZZZZZZZZZZ\rangle$   [ 51 ] 
+ $[\![12,1,4;6]\!]$ (not known to be optimal): $[\![10,1,4;6]\!]\otimes[\![2,0]\!]$ 
+ $[\![12,2,4;6]\!]$ (not known to be optimal): $[\![10,2,4;6]\!]\otimes[\![2,0]\!]$ 
+ $[\![12,3,4;8]\!]$ (not known to be optimal): The below $[\![12,4,4;8]\!]$ code plus a weight 4 logical Pauli. 
+ $[\![12,4,4;8]\!]$ (not known to be optimal): $\langle XIIXYZIXZIZX,ZIIZXYIZYIYZ,IXIXZYIXIZXZ,IZIZYXIZIYZY,\allowbreak IIXXXXIIXXZZ,IIZZZZIIZZYY,IIIIIIXXXXXX,IIIIIIZZZZZZ\rangle$   [ 51 ] 
+ $[\![12,1,5;6]\!]$ : $[\![11,1,5;6]\!]\otimes[\![1,0]\!]$ 
+ Appendix K Lower bound for specific parameters 
+ By Algorithm  1 , we can get $\mathrm{W}_{\!\mathrm{opt}}(12,7,2)\geq 5$ . 
+ Proposition 29 . 
+ $\mathrm{W}_{\!\mathrm{opt}}(12,7,2)\geq 6$ . 
+ Proof. 
+ Assume for contradiction that there exist $5$ independent commuting generators
+ $g_{1},\cdots,g_{5}\in\mathcal{P}_{12}^{+}$ with $\mathrm{wt}(g_{i})\leq 5$ and that the resulting code has distance $d\geq 2$ . 
+ For each qubit $j\in[12]$ , let 
+ $t_{j}\coloneqq\#\{i\in[5]:\text{$g_{i}$ acts nontrivially on qubit $j$}\}.$ 
+ (138) 
+ Since $\mathrm{W}_{\!\mathrm{opt}}(11,7,2)=6>5$ , we know $t_{j}\geq 2$ for all $j$ . We have 
+ $24\leq\sum_{j=1}^{12}t_{j}=\sum_{i=1}^{5}\mathrm{wt}(g_{i})\leq 25.$ 
+ (139) 
+ If $\sum_{j}t_{j}=24$ , then $t_{j}=2$ for all $j$ . For different $a,b\in[5]$ , when $\operatorname{supp}(g_{a})$ and $\operatorname{supp}(g_{b})$ overlap, they must differ on every qubit they overlap (otherwise $d=1$ ).
+Since any pair $g_{a},g_{b}$ commute, we know 
+ $|\operatorname{supp}(g_{a})\cap\operatorname{supp}(g_{b})|\equiv 0\pmod{2}\quad\text{for all }a\neq b.$ 
+ (140) 
+ Fix $a$ , since each qubit in $\operatorname{supp}(g_{a})$ is shared with exactly one other generator, we have 
+ $\mathrm{wt}(g_{a})=\sum_{b\neq a}|\operatorname{supp}(g_{a})\cap\operatorname{supp}(g_{b})|.$ 
+ (141) 
+ By ( 140 ), the right-hand side is a sum of even integers, hence $\mathrm{wt}(g_{a})$ is even.
+But $\mathrm{wt}(g_{a})\leq 5$ , so $\mathrm{wt}(g_{a})\in\{2,4\}$ for all $a$ , which is impossible. 
+ If $\sum_{j}t_{j}=25$ , then exactly one qubit has $t_{j}=3$ and all other qubits have $t_{j}=2$ . Also, $\mathrm{wt}(g_{i})=5$ for all $i\in[5]$ .
+Let $j^{\star}$ be the unique qubit with $t_{j^{\star}}=3$ . Exactly three generators act nontrivially on $j^{\star}$ ,
+so there exists at least one generator, say $g_{5}$ , that acts trivially on $j^{\star}$ . 
+ Every qubit $j$ in $\operatorname{supp}(g_{5})$ is not $j^{\star}$ , hence has $t_{j}=2$ ,
+so it is shared by $g_{5}$ and exactly one other generator. By $[g_{5},g_{b}]=0$ , we know 
+ $|\operatorname{supp}(g_{5})\cap\operatorname{supp}(g_{b})|\equiv 0\pmod{2}\quad\forall b\in\{1,2,3,4\}.$ 
+ (142) 
+ Again we have 
+ $\mathrm{wt}(g_{5})=\sum_{b=1}^{4}|\operatorname{supp}(g_{5})\cap\operatorname{supp}(g_{b})|,$ 
+ (143) 
+ so by ( 142 ), $\mathrm{wt}(g_{5})$ is even, contradicting $\mathrm{wt}(g_{5})=5$ .
+∎ 
+ Appendix L Pseudo code for calculating weight lower bound 
+ We summarize the procedure of calculating a lower bound $\mathrm{W}_{\!\mathrm{LB}}$ for $\mathrm{W}_{\!\mathrm{opt}}$ , for all stabilizer codes with $n\leq N$ , into Algorithm  1 . 
+ Algorithm 1 Calculating $\mathrm{W}_{\!\mathrm{LB}}$ 
+ 1: 
+ An integer $N$ .
+ 2: 
+ $\mathrm{W}_{\!\mathrm{LB}}(n,k,d)$ for $4\leq n\leq N$ , $2\leq d\leq n$ , $2\leq k\leq n$ .
+ 3: 
+ for $n=4,\cdots,N$ do 
+ 4: 
+    for $d=2,\cdots,\lfloor\frac{n+1}{2}\rfloor$ do $\triangleright$ By quantum Singleton bound $n-k\geq 2(d-1)$ .
+ 5: 
+     for $k=1,\cdots,n$ do 
+ 6: 
+       if $d=2$ and $k/n\leq 1/4$ then 
+ 7: 
+       Set $\mathrm{W}_{\!\mathrm{LB}}(n,k,d)=3$ $\triangleright$ Based on Theorem  4 in the main text.
+ 8: 
+        continue 
+ 9: 
+       end if 
+ 10: 
+       if LP problem ( 115 ) is infeasible then 
+ 11: 
+        for $\kappa=k,\cdots,n$ do 
+ 12: 
+         Set $\mathrm{W}_{\!\mathrm{LB}}(n,\kappa,d)=\infty$ 
+ 13: 
+        end for 
+ 14: 
+        break 
+ 15: 
+       end if 
+ 16: 
+      Set $\mathrm{BreakFlag}=\text{False}$ 
+ 17: 
+       for $w=\max\{4,\lceil\frac{2n}{n-k}\rceil\},\cdots,n$ do $\triangleright$ Based on Theorem  12 and Theorem  4 in the main text.
+ 18: 
+       Set $b_{\mathrm{single}}=\mathbf{1}_{\,w<\mathrm{W}_{\!\mathrm{LB}}(n-1,k,d)}$ 
+ 19: 
+       Set $b_{\mathrm{overlap}}=\mathbf{1}_{\,r_{d,w}(n)<k/n}$ 
+ 20: 
+        for $y=\max\{1,2n-(w-1)(n-k)\},\cdots,n-k$ do 
+ 21: 
+          for $\mathrm{parity}=0,1$ do 
+ 22: 
+           if ( $\mathrm{parity}=0$ and $w$ is odd) or ( $\mathrm{parity}=1$ and $w$ is even and $y=n-k$ ) then 
+ 23: 
+             continue 
+ 24: 
+           end if 
+ 25: 
+           if $\mathrm{LP}(n,k,d;w;y,\mathrm{parity},b_{\mathrm{single}},b_{\mathrm{overlap}})$  ( 133 ) is feasible then 
+ 26: 
+            Set $\mathrm{W}_{\!\mathrm{LB}}(n,k,d)=w$ 
+ 27: 
+            Set $\mathrm{BreakFlag}=\text{True}$ 
+ 28: 
+             break 
+ 29: 
+           end if 
+ 30: 
+          end for 
+ 31: 
+          if $\mathrm{BreakFlag}=\text{True}$ then 
+ 32: 
+           break 
+ 33: 
+          end if 
+ 34: 
+        end for 
+ 35: 
+        if $\mathrm{BreakFlag}=\text{True}$ then 
+ 36: 
+          break 
+ 37: 
+        end if 
+ 38: 
+       end for 
+ 39: 
+       if $\mathrm{BreakFlag}=\text{False}$ then 
+ 40: 
+       Set $\mathrm{W}_{\!\mathrm{LB}}(n,k,d)=\infty$ 
+ 41: 
+       end if 
+ 42: 
+     end for 
+ 43: 
+    end for 
+ 44: 
+ end for 
+ Experimental support, please
+ view the build logs 
+ for errors. Generated by
+ L
+ A 
+ T
+ E 
+ xml 
+ .
+ Instructions for reporting errors 
+ We are continuing to improve HTML versions of papers, and your feedback helps enhance accessibility and mobile
+ support. To report errors in the HTML that will help us improve conversion and rendering, choose any of the
+ methods listed below: 
+ Click the "Report Issue" ( 
+ ) button, located in the page header. 
+ Tip: You can select the relevant text first, to include it in your report. 
+ Our team has already identified the following issues . We appreciate your time reviewing and reporting rendering errors we
+ may not have found yet. Your efforts will help us improve the HTML versions for all readers, because disability
+ should not be a barrier to accessing research. Thank you for your continued support in championing open access for
+ all. 
+ Have a free development cycle? Help support accessibility at arXiv! Our collaborators at LaTeXML maintain a list of packages that need conversion , and welcome developer contributions . 
+ We gratefully acknowledge support from our major funders ,
+ member institutions , ,
+ and all contributors.
+ About · 
+ Help · 
+ Contact · 
+ Subscribe · 
+ Copyright · 
+ Privacy · 
+ Accessibility · 
+ Operational Status (opens in new tab) 
