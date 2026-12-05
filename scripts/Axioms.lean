@@ -1,0 +1,43 @@
+import QWE
+open QWE
+-- Scaffold basics
+#print axioms QWE.codeWeight_le_n
+#print axioms QWE.hasGeneratorsOfWeightLE_codeWeight
+#print axioms QWE.kraw_at_zero
+#print axioms QWE.enumA_zero
+#print axioms QWE.FarkasCert.infeasible
+#print axioms QWE.lemma17_arith
+#print axioms QWE.weight3_of_param
+#print axioms QWE.Code412.code_has_distance_two
+#print axioms QWE.Code412.exists_412_weight3
+-- Gap 3 (closed)
+#print axioms QWE.operators_injOn
+#print axioms QWE.ofOperator_mem_centralizer_iff
+#print axioms QWE.charSum
+#print axioms QWE.enumA_eq_card
+#print axioms QWE.enumB_eq_card
+#print axioms QWE.sum_enumA
+#print axioms QWE.enumB_eq_enumA_add
+#print axioms QWE.enumA_le_enumB
+#print axioms QWE.enumA_eq_enumB_iff
+#print axioms QWE.hasCodeDistance_iff_enumerators
+#print axioms QWE.slA_codeProjector
+#print axioms QWE.slB_codeProjector
+-- Gap 1 (closed)
+#print axioms QWE.charSum_weight
+#print axioms QWE.enumB_mul_card
+#print axioms QWE.macWilliams
+-- Gap 2 (closed)
+#print axioms QWE.re_trace_conjTranspose_mul_self_nonneg
+#print axioms QWE.toMatrix_conjTranspose
+#print axioms QWE.slSh_nonneg
+#print axioms QWE.weight_parity_mulOp
+#print axioms QWE.shadowChar_mul
+#print axioms QWE.shadowCharSum_nonneg
+#print axioms QWE.shadow_sum_eq
+#print axioms QWE.shadow_nonneg
+-- Held (expected sorryAx)
+#print axioms QWE.weightLP_feasible
+#print axioms QWE.single_flag_sound
+#print axioms QWE.weight3_characterization
+#print axioms QWE.weight3_rate
