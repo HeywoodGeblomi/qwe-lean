@@ -53,3 +53,16 @@ open QWE
 -- Held (expected sorryAx)
 #print axioms QWE.weight3_characterization
 #print axioms QWE.weight3_rate
+-- A(32,12,15) inequivalence (combinatorial core; data placeholders use sorryAx)
+#print axioms QWE.ConstantWeight.dist_eq
+#print axioms QWE.ConstantWeight.dist_eq_thirty_sub
+#print axioms QWE.ConstantWeight.overlap_parity_iff_dist_mod_four
+#print axioms QWE.ConstantWeight.dist_ge_twelve_iff_overlap_le_nine
+#print axioms QWE.ConstantWeight.evenOverlapPairCount_permute
+#print axioms QWE.ConstantWeight.not_permEquiv_of_evenOverlapPairCount_ne
+#print axioms QWE.ConstantWeight.doeringA1B96495_weight
+#print axioms QWE.ConstantWeight.not_permEquiv_cheddyP_doering646H
+#print axioms QWE.ConstantWeight.doering_puncture
+#print axioms QWE.ConstantWeight.cheddyP_data
+#print axioms QWE.ConstantWeight.doering646H_data
+#print axioms QWE.ConstantWeight.exists_inequivalent_cheddyP_doering646H

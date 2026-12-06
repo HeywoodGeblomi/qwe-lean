@@ -13,6 +13,9 @@ public import QWE.Generators.Split
 public import QWE.LP.Soundness
 public import QWE.Weight3
 public import QWE.Examples.Code412
+public import QWE.ConstantWeight.Basic
+public import QWE.ConstantWeight.Equivalence
+public import QWE.ConstantWeight.A321215
 
 /-!
 # QWE — quantum weight enumerators on top of QECLean

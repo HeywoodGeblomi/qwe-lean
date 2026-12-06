@@ -39,9 +39,13 @@ Toolchain `leanprover/lean4:v4.36.0-rc2` (inherited from QECLean). Pinned deps:
 QECLean `47876ae4e0e204e850ae30993d12a3c22c6e4511`, mathlib
 `527b85abc1b6f08038d22339005d98d5233dc7e8` (transitively via QECLean).
 
-`lake build` is **green with exactly one `sorry` warning**
-(`weight3_characterization`, held gaps 5–6). There are no other errors, and the only build warnings in QWE files are
-`declaration uses 'sorry'`.
+`lake build` is **green**. The original scaffold has one `sorry`
+(`weight3_characterization`, held gaps 5–6). The constant-weight inequivalence
+development adds two data placeholders (`cheddyP_data`, `doering646H_data`);
+`exists_inequivalent_cheddyP_doering646H` depends on them. The overlap/distance
+parity lemma, the permutation invariance of the even-overlap-pair count, and the
+inequivalence corollary from those counts are proved. There are no other errors,
+and the only build warnings in QWE files are `declaration uses 'sorry'`.
 
 ## File tree
 
@@ -62,17 +66,27 @@ QECLean `47876ae4e0e204e850ae30993d12a3c22c6e4511`, mathlib
 | `QWE/LP/Soundness.lean` | **Gap 4b**: `k_lt_n`, covering count `two_n_le`, `codeWeight_le_of_low_full`, **`weightLP_feasible`** (Theorem 28), **`single_flag_sound`** | **all proved, no sorry** |
 | `QWE/Weight3.lean` | **Theorem 12**: `weight3_characterization` (`d = 2 ∧ 4k ≤ n`), `weight3_rate` (`k/n ≤ 1/4` in `ℚ`), `weight3_of_param`; `lemma17_arith` | main theorem admitted; the rest proved |
 | `QWE/Examples/Code412.lean` | the paper's `[[4,1,2;3]]` code `⟨XXXI, IYYY, ZIZZ⟩` (Lemma 18) built with QECLean's decide route; distance 2 and weight-3 generators | **all proved, no sorry** |
+| `QWE/ConstantWeight/Basic.lean` | constant-weight words: `dist = wt + wt - 2·overlap`, weight-15 parity lemma, overlap `≤ 9` iff distance `≥ 12` | **all proved, no sorry** |
+| `QWE/ConstantWeight/Equivalence.lean` | coordinate-permutation equivalence; even-overlap-pair count is invariant; different counts ⇒ inequivalent | **all proved, no sorry** |
+| `QWE/ConstantWeight/A321215.lean` | `A(32,12,15)` application: word `0xA1B96495` only (646H list not embedded); CheddyP vs Doering 646H inequivalence from the counts | parity/invariance applied, proved; two data `sorry`s |
 | `scripts/Axioms.lean` | `#print axioms` checks | — |
 | `docs/LP_SDP_MAPPING.md` | constraint-by-constraint LP vs SDP map | — |
 | `lp-probe/` | standalone project on v4.33.1 requiring `leanprover/lp`, with one `by lp` goal | see "Dependencies" |
 | `qeclean-src/`, `notes-src/` | reference clone of QECLean and the paper text (reading only) | — |
 
-### Admitted (`sorry`) declarations: exactly 1, in a HELD gap
+### Admitted (`sorry`) declarations
 
 * Gaps 5–6: `weight3_characterization` (Weight3.lean). `weight3_rate` and
   `weight3_of_param` are proved *from* it, so their axioms include `sorryAx`.
+* Constant-weight data placeholders (the word lists are not in the repo):
+  `cheddyP_data` and `doering646H_data` (`QWE/ConstantWeight/A321215.lean`).
+  `exists_inequivalent_cheddyP_doering646H` is proved from them.
+  `not_permEquiv_cheddyP_doering646H` and `doering_puncture` take the data
+  records as hypotheses and do not use `sorry`.
 
-No Gap 1 / 2 / 3 / 4 theorem depends on `sorryAx`.
+No Gap 1 / 2 / 3 / 4 theorem depends on `sorryAx`. The constant-weight
+parity lemma, permutation invariance, and count inequivalence corollary do not
+depend on `sorryAx` either.
 
 ### Proved, with axioms ⊆ {propext, Classical.choice, Quot.sound}
 
@@ -96,6 +110,11 @@ Gap 4: `growth_count`, `e1_linearIndepOn`, `covering`, `card_le_two_pow`,
 `two_mul_card_even`, `all_even_of_generators`, `exists_layered_basis`, `k_lt_n`,
 `two_n_le`, `codeWeight_le_of_low_full`, `weightLP_feasible`, `single_flag_sound_succ`,
 `single_flag_sound`.
+
+Constant-weight (`QWE.ConstantWeight`): `dist_eq`, `dist_eq_thirty_sub`,
+`overlap_parity_iff_dist_mod_four`, `dist_ge_twelve_iff_overlap_le_nine`,
+`evenOverlapPairCount_permute`, `not_permEquiv_of_evenOverlapPairCount_ne`,
+`doeringA1B96495_weight`, `not_permEquiv_cheddyP_doering646H`, `doering_puncture`.
 
 How Gap 4 realises the paper's "weight-optimal generating set" (Def. 2 / Prop. 9):
 rather than formalizing the greedy ordering, `exists_layered_basis` extends (inside
