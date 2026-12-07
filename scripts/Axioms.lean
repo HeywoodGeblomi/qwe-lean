@@ -50,6 +50,142 @@ open QWE
 #print axioms QWE.weightLP_feasible
 #print axioms QWE.single_flag_sound_succ
 #print axioms QWE.single_flag_sound
--- Held (expected sorryAx)
-#print axioms QWE.weight3_characterization
+-- Gap 6 (closed): rate bound 4k ≤ n
+#print axioms QWE.e1_of_local_rank_one
+#print axioms QWE.exists_core
+#print axioms QWE.core_counts
+#print axioms QWE.weight3_rate_bound
 #print axioms QWE.weight3_rate
+-- Gap 5 infrastructure (closed): LA form, (F) splitting, bridge
+#print axioms QWE.L13.om_ker
+#print axioms QWE.L13.lagrangian
+#print axioms QWE.L13.W3_reduce
+#print axioms QWE.w3_of_code
+-- Gap 5 Lemma-13 groundwork (closed): rule (O) and the opening consequences
+#print axioms QWE.L13.lwt_add_overlap
+#print axioms QWE.L13.even_mism_of_om
+#print axioms QWE.L13.two_le_lwt
+#print axioms QWE.L13.full_local_span
+-- Gap 5 Lemma-13 Step 1 (closed): minimum-weight basis, rule (O), two-label groundwork
+#print axioms QWE.L13.exists_minBasis
+#print axioms QWE.L13.MinBasis.indep
+#print axioms QWE.L13.MinBasis.swap_ge
+#print axioms QWE.L13.MinBasis.rule_O
+#print axioms QWE.L13.MinBasis.coinc_le_one
+#print axioms QWE.L13.MinBasis.no_two_weight2
+-- Gap 5 Lemma-13 Step 2 slice (closed): per-qubit symplectic relabeling transport
+#print axioms QWE.L13.sp_lequiv
+#print axioms QWE.L13.om_relabel
+#print axioms QWE.L13.lwt_relabel
+#print axioms QWE.L13.relabel_mem_suppIn
+#print axioms QWE.L13.map_suppIn
+#print axioms QWE.L13.W3_map
+#print axioms QWE.L13.hF_map
+#print axioms QWE.L13.map_relabel_map_symm
+#print axioms QWE.L13.MinBasis.map
+-- Gap 5 Lemma-13 Step 2 sub-piece 1 (closed): one-weight-2 case of the two-label bound
+#print axioms QWE.L13.three_distinct_sum
+#print axioms QWE.L13.sum_zero_cancel
+#print axioms QWE.L13.recover_mid
+#print axioms QWE.L13.MinBasis.one_weight2_three_labels
+-- Gap 5 Lemma-13 Step 2 sub-pieces 3 & 2 (closed): anticommuting row + (F) support bound
+#print axioms QWE.L13.MinBasis.exists_anticommuting_row
+#print axioms QWE.L13.MinBasis.indep_supported_card_lt
+#print axioms QWE.L13.MinBasis.five_on_five
+#print axioms QWE.L13.MinBasis.three_labels_all_weight3
+-- Gap 5 Lemma-13 Step 2 t55u sub-piece 1: three-label-row extraction
+#print axioms QWE.L13.MinBasis.exists_three_label_rows
+-- Gap 5 Lemma-13 Step 2 t56u step 1: (I)/(II) layout split
+#print axioms QWE.L13.MinBasis.pair_struct
+#print axioms QWE.L13.mism_eq_pair
+#print axioms QWE.L13.card3_eq_triple
+#print axioms QWE.L13.MinBasis.layout_split
+-- Gap 5 Lemma-13 Step 3 t57u: D support-and-label pinning in pattern (II)
+#print axioms QWE.L13.sp_self
+#print axioms QWE.L13.sp_dne
+#print axioms QWE.L13.commute_two_distinct
+#print axioms QWE.L13.om_restrict_singleton
+#print axioms QWE.L13.om_eq_sum_over
+#print axioms QWE.L13.mem_mism_iff
+#print axioms QWE.L13.mem_suppIn_of_supp_subset
+#print axioms QWE.L13.MinBasis.pin_D
+#print axioms QWE.L13.MinBasis.pin_D_constraints
+-- Gap 5 Lemma-13 Step 3 t58u: single-qubit target-matching relabeling + explicit D support
+#print axioms QWE.L13.exists_match1
+#print axioms QWE.L13.exists_match2
+#print axioms QWE.L13.exists_match3
+#print axioms QWE.L13.MinBasis.pin_D_support_cases
+-- Gap 5 Lemma-13 Step 3 t59u: (I) -> (II) reduction
+#print axioms QWE.L13.card4_le
+#print axioms QWE.L13.eq_of_sp_zero
+#print axioms QWE.L13.red_core
+#print axioms QWE.L13.triple_distinct
+#print axioms QWE.L13.reduce_I_to_II
+-- Gap 5 Lemma-13 Step 3 t61u: E step + two-label bound (table (55) bypassed)
+#print axioms QWE.L13.quad_distinct
+#print axioms QWE.L13.MinBasis.confine_row
+#print axioms QWE.L13.MinBasis.exists_pin_D_row
+#print axioms QWE.L13.MinBasis.pattern_II_false
+#print axioms QWE.L13.MinBasis.two_label
+-- Gap 5 Lemma-13 Step 2 t62u: exactly-two-labels + relabel support invariance + (O) overlap
+#print axioms QWE.L13.MinBasis.exactly_two_labels
+#print axioms QWE.L13.supp_relabel
+#print axioms QWE.L13.MinBasis.mismatch_struct
+-- Gap 5 Lemma-13 Step 2 t63u: odd-cycle extraction + bipartite mismatch graph + CSS reduction
+#print axioms QWE.L13.colorable_two_of_no_oddCW
+#print axioms QWE.L13.oddCW_split_repeat
+#print axioms QWE.L13.oddCW_split_chord
+#print axioms QWE.L13.closedWalk_rotate
+#print axioms QWE.L13.exists_chordlessOddCycle
+#print axioms QWE.L13.mism_comm
+#print axioms QWE.L13.mism_self
+#print axioms QWE.L13.MinBasis.label_eq_of_ne_ne
+#print axioms QWE.L13.mem_of_card_two_avoid
+#print axioms QWE.L13.MinBasis.chord_step
+#print axioms QWE.L13.MinBasis.mem_mism_of_not_mem
+#print axioms QWE.L13.three_le_card_of
+#print axioms QWE.L13.MinBasis.three_rows_at
+#print axioms QWE.L13.card_biUnion_supp_le
+#print axioms QWE.L13.MinBasis.mismatch_graph_bipartite
+#print axioms QWE.L13.MinBasis.css_reduce
+-- Gap 5 Lemma-13 Step 3 t64u: CSS-case incidence-count groundwork
+#print axioms QWE.L13.pureX_eqX
+#print axioms QWE.L13.pureZ_eqZ
+#print axioms QWE.L13.css_both_labels
+#print axioms QWE.L13.css_le_two_X
+#print axioms QWE.L13.css_le_two_Z
+#print axioms QWE.L13.css_case_false_of_tr3
+#print axioms QWE.L13.mem_coinc_iff
+-- Gap 5 Lemma-13 Step 3 t65u: general minimality replacement
+#print axioms QWE.L13.MinBasis.replace_ge
+-- Gap 5 Lemma-13 Step 3 t65u: projections + same-type expansion
+#print axioms QWE.L13.projZ_pureX
+#print axioms QWE.L13.projZ_pureZ
+#print axioms QWE.L13.css_pureZ_expansion
+-- Gap 5 Lemma-13 Step 3 t65u: no-neighbour exclusion
+#print axioms QWE.L13.css_weight3_X_has_double
+-- Gap 5 Lemma-13 Step 3 t65u: C ∈ B (opposite-type weight-2 commuting Pauli is a basis row)
+#print axioms QWE.L13.css_Cij_mem_basis
+-- Gap 5 Lemma-13 Step 3 t68u: Z-symmetric mirrors
+#print axioms QWE.L13.projX_pureZ
+#print axioms QWE.L13.projX_pureX
+#print axioms QWE.L13.css_pureX_expansion
+#print axioms QWE.L13.css_weight3_Z_has_double
+#print axioms QWE.L13.css_Cij_mem_basis_Z
+-- Gap 5 Lemma-13 Step 3 t68u: weight-2 neighbour lemma
+#print axioms QWE.L13.css_weight2_Z_has_double
+#print axioms QWE.L13.css_weight2_X_has_double
+-- Gap 5 Lemma-13 Step 3 t68u: doubled-incidence set P and counting helper
+#print axioms QWE.L13.mem_dblSet
+#print axioms QWE.L13.mem_chargeSet
+#print axioms QWE.L13.card_filter_dbl_le
+-- Gap 5 Lemma-13 Step 3 t68u: per-row charges and the pairing bound
+#print axioms QWE.L13.css_charge_card_X
+#print axioms QWE.L13.css_charge_card_Z
+#print axioms QWE.L13.css_tr3
+-- Lemma 13 closed (t68u): core13 and downstream
+#print axioms QWE.L13.core13
+#print axioms QWE.L13.W3_card_le
+#print axioms QWE.distance_le_two_of_W3
+#print axioms QWE.weight3_distance_le_two
+#print axioms QWE.weight3_characterization
