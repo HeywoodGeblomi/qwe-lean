@@ -264,21 +264,26 @@ Status of each item, hardest first:
    (`Weight3/Rate.lean`, `weight3_rate_bound`). Weight-1 factor stripping,
    qubit degree counting, and "every weight-3 row meets a degree-≥3 qubit".
    The final arithmetic is `lemma17_arith`, by `omega`.
-7. **Certifying the `n ≤ 9` table.** **Lower bounds CLOSED**
-   (`LP/Certificate.lean`, `LP/Table1Certs.lean`, `LP/Table1.lean`).
-   `table1_lower_bound`: for every `n ≤ 9`, `k ≥ 1`, `d ≥ 2` and every
-   `[[n,k,d]]` code, a finite Table 1 entry `w` gives `w ≤ codeWeight`
+7. **Certifying the `n ≤ 9` table.** **CLOSED** (`LP/Certificate.lean`,
+   `LP/Table1Certs.lean`, `LP/Table1.lean`, `Examples/Table1Codes.lean`).
+   *Lower bounds:* `table1_lower_bound`. For every `n ≤ 9`, `k ≥ 1`, `d ≥ 2` and
+   every `[[n,k,d]]` code, a finite Table 1 entry `w` gives `w ≤ codeWeight`
    (`table1_le`), and every other triple (Table 1's `∞` and the triples it
    omits) has no code (`table1_none`). The LPs are written as integer rows
    that mirror `StandardLP` / `WeightLP`, and a `Bool` Farkas checker with a
    proved soundness lemma checks them. The 28 weight-LP and 171
    standard-LP certificates are exact; `lp-cert/gen_lean.py` generates them with
    an exact rational simplex, and the kernel checks them with `decide +kernel`
-   (about 13 s in total, no `native_decide`). `lp-cert/alg1.py` reproduces
-   Table 1 with `b_single = b_overlap = 0`, so neither flag is needed. For
-   `w = 3` the proof uses Theorem 12 (`weight3_of_param`). **Open:** the
-   matching upper bounds (App. J constructions, `Code412` decide-route
-   pattern).
+   (about 13 s in total). `lp-cert/alg1.py` reproduces Table 1 with
+   `b_single = b_overlap = 0`, so neither flag is needed. For `w = 3` the
+   proof uses Theorem 12 (`weight3_of_param`).
+   *Upper bounds:* `table1_exact`. Every finite entry is exact:
+   `IsWopt n k d w`, meaning some `[[n,k,d]]` code has code weight `w` and
+   none has less. The App. J constructions are written out as explicit
+   presentations (`code-cert/gen_codes.py`; tensor factors `[[m,0]]` become a
+   single-qubit `Z` per padding qubit). Each one's independence, commutation,
+   exact distance and generator weight are checked by `decide +kernel`, as
+   for `Code412` (about 45 s in total). No `native_decide` is used anywhere.
 8. **SDP extensions** (not in this paper; arXiv:2408.10323): would need a
    Lean-checkable PSD certificate format (rational `LDLᵀ`). Out of scope; csdp-ffi
    is dropped from this project.

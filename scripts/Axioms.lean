@@ -203,3 +203,10 @@ open QWE
 #print axioms QWE.Cert.table1_none
 #print axioms QWE.Cert.W_8_3_3
 #print axioms QWE.Cert.no_9_4_3
+-- Gap 7 upper bounds (App. J constructions, exact W_opt for n ≤ 9)
+#print axioms QWE.Cert.weight_eq_wtL
+#print axioms QWE.Cert.isWopt_of
+#print axioms QWE.Cert.dist_9_3_3
+#print axioms QWE.Cert.Wopt_8_3_3
+#print axioms QWE.Cert.Wopt_9_6_2
+#print axioms QWE.Cert.table1_exact
