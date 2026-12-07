@@ -1,6 +1,6 @@
 module
 
-public import QWE.Basic
+public import QWE.Weight3.Local
 
 /-!
 # Codes of check weight ≤ 3 (Theorem 5 / Theorem 12 of arXiv:2601.19848)
@@ -12,9 +12,9 @@ Stated here for a QECLean `Code[[n, k, d]]` whose stabilizer group has *some*
 generating set of weight `≤ 3` (the paper's Lemma 13 is phrased this way, and it
 covers `W(G) ≤ 3`; `W(G) ≤ 2` is impossible for `k ≥ 1, d ≥ 2` by eq. (12)).
 
-Status: the main theorem is **admitted** (`sorry`) with the paper's proof
-strategy annotated; the final incidence-counting arithmetic of Lemma 17 and the
-`ℚ`-rate corollary are **proved**.
+Status: the rate half (`weight3_rate_bound`, Lemmas 14–17) and the `ℚ`-rate corollary
+are **proved**. The `d ≤ 2` half (Lemma 13) is **proved** via `QWE.L13.core13`
+(`Weight3/Local.lean`, closed in the t68u pass); the repository has no admitted lemmas.
 -/
 
 @[expose] public section
@@ -36,37 +36,46 @@ theorem lemma17_arith (a b k n₀ E H : ℕ)
     4 * k ≤ n₀ := by
   omega
 
-/-- **Theorem 12 (Wei–Han–He–Li–Liu), admitted.**
+/-- **Gap 6 — Lemmas 14–17, proved.** For any code with generators of weight `≤ 3` and
+`d ≥ 2`, `4k ≤ n`: strip weight-1 stabilizers (`exists_core`), count incidences on the
+core (`core_counts`), and conclude with `lemma17_arith`. (`k ≥ 1` is not needed.) -/
+theorem weight3_rate_bound (C : StabilizerCodeWithDistance n k d) (hd : 2 ≤ d)
+    (hw : HasGeneratorsOfWeightLE C.toStabilizerGroup 3) : 4 * k ≤ n := by
+  obtain ⟨n₀, hn₀, C₀, h₀, h₀1⟩ := exists_core 3 n C hw
+  rcases Nat.eq_zero_or_pos n₀ with h0 | hpos
+  · subst h0
+    have := C₀.hk
+    omega
+  obtain ⟨a, b, E, H, hm, hE, hbH, hHE⟩ := core_counts C₀ hd h₀ h₀1 hpos
+  have := lemma17_arith a b k n₀ E H hm hE hbH hHE
+  omega
 
-Proof strategy (paper, App. E), with the formalization obligations:
-1. *`d ≤ 2` (Lemma 13).* Minimal counterexample on fewest qubits; among
-   independent weight-≤3 generating sets pick one minimizing total weight.
-   - (F) `a` independent weight-≤3 stabilizers never fit on `≤ a` qubits
-     (else split off a stabilizer-state factor — needs a tensor-factor
-     reduction for QECLean codes, cf. paper Lemma 8);
-   - (O) overlap rule from `wt(gh) = wt g + wt h - 2c - a'` with `a'` even
-     (commutation) and minimality;
-   - at most two Pauli labels per qubit, then the case analysis (I)/(II) of
-     eqs. (51)–(52), each yielding a weight-≤2 logical. Finite but sizable case
-     split — a candidate for `decide` on fixed small supports.
-   Hence `d ≤ 2`; with `d ≥ 2` this is `d = 2`.
-2. *`4k ≤ n` (Lemmas 14–17).* Strip weight-1 factors to an active core of
-   `n₀ ≤ n` qubits with `k` unchanged; Lemma 15 (degree `≥ 2` per qubit,
-   from `d ≥ 2`), Lemma 16 (`b ≤ H`), then `lemma17_arith` above.
-Missing infrastructure: independence/rank of generating sets over
-`G/phases ≅ 𝔽₂^(n-k)`, qubit-degree counting on a generator matrix, and the
-weight-1 factor stripping lemma for `StabilizerCodeWithDistance`. -/
+/-- **Lemma 13 (Gap 5).** A code with `k ≥ 1` and a generating set of weight `≤ 3` has
+`d ≤ 2`.
+
+Proof route (`QWE/Weight3/Local.lean`): pass to the per-qubit symplectic space
+(`w3_of_code`: isotropic, weight-≤3 spanned, and `d ≥ 3` ⇒ every weight-≤2 commuting
+vector is a stabilizer); strip Lagrangian tensor factors by the (F) support-disjoint
+decomposition `W3_reduce` (strong induction on `n`); `k ≥ 1` contradicts `W3_card_le`.
+The irreducible case `L13.core13` (paper App. E after (F): min-total-weight basis,
+overlap rule (O), ≤2 labels per qubit, bipartite mismatch graph ⇒ CSS, CSS incidence
+count) is proved (t68u). -/
+theorem weight3_distance_le_two (C : StabilizerCodeWithDistance n k d)
+    (hk : 1 ≤ k) (hw : HasGeneratorsOfWeightLE C.toStabilizerGroup 3) : d ≤ 2 :=
+  distance_le_two_of_W3 C hk hw
+
+/-- **Theorem 12 (Wei–Han–He–Li–Liu).** `d = 2` from Lemma 13
+(`weight3_distance_le_two`) and `d ≥ 2`; `4k ≤ n` from Gap 6 (`weight3_rate_bound`). -/
 theorem weight3_characterization (C : StabilizerCodeWithDistance n k d)
     (hk : 1 ≤ k) (hd : 2 ≤ d) (hw : HasGeneratorsOfWeightLE C.toStabilizerGroup 3) :
-    d = 2 ∧ 4 * k ≤ n := by
-  sorry
+    d = 2 ∧ 4 * k ≤ n :=
+  ⟨le_antisymm (weight3_distance_le_two C hk hw) hd, weight3_rate_bound C hd hw⟩
 
-/-- Rate form `k / n ≤ 1/4`. **Proved from `weight3_characterization`** (so it
-inherits that `sorry`). -/
+/-- Rate form `k / n ≤ 1/4`. **Proved** from `weight3_rate_bound` (no `sorry`). -/
 theorem weight3_rate (C : StabilizerCodeWithDistance n k d)
     (hk : 1 ≤ k) (hd : 2 ≤ d) (hw : HasGeneratorsOfWeightLE C.toStabilizerGroup 3) :
     (k : ℚ) / n ≤ 1 / 4 := by
-  obtain ⟨-, h4⟩ := weight3_characterization C hk hd hw
+  have h4 := weight3_rate_bound C hd hw
   have hn : (0 : ℚ) < n := by exact_mod_cast (show 0 < n by omega)
   rw [div_le_iff₀ hn]
   have : (4 * k : ℚ) ≤ n := by exact_mod_cast h4

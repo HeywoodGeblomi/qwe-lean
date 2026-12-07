@@ -11,6 +11,8 @@ public import QWE.LP.Constraints
 public import QWE.Generators.Basis
 public import QWE.Generators.Split
 public import QWE.LP.Soundness
+public import QWE.Weight3.Rate
+public import QWE.Weight3.Local
 public import QWE.Weight3
 public import QWE.Examples.Code412
 
