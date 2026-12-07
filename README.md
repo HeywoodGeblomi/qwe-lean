@@ -1,5 +1,39 @@
 # QWE: quantum weight enumerators for QECLean (scaffold)
 
+This repository is a Lean 4 + Mathlib scaffold that states Shor–Laflamme quantum weight enumerators, Rains' shadow enumerator, and the first-milestone theorems of arXiv:2601.19848 as an API on QECLean stabilizer codes, so those statements can be machine-checked against a pinned QECLean/Mathlib revision.
+
+### Quickstart
+
+```bash
+# Toolchain leanprover/lean4:v4.36.0-rc2, inherited from the pinned QECLean revision.
+lake exe cache get
+lake build
+lake env lean scripts/Axioms.lean
+```
+
+### Reproducible check
+
+| Check | Command | Expected | Recorded (date, host, commit) |
+| --- | --- | --- | --- |
+|  |  |  |  |
+|  |  |  |  |
+|  |  |  |  |
+
+This README records pinned QECLean and mathlib revisions, and asks `lake build` to complete with no `sorry` and no `declaration uses 'sorry'` warnings. Fill the table from a fresh replay rather than copying earlier counts.
+
+### Non-claims
+
+The scope language already in this README, kept as is:
+
+> This is a standalone formalization of the paper's first-milestone statements.
+> It proves no complexity-theoretic statement. The intended link "constant-weight
+> code bounds `A(n,d,w)` → quantum circuit lower bounds" is a research direction.
+> Nothing here establishes it.
+
+The NP-hardness of computing the optimal check weight (the paper's Theorem 1 / Appendix C) is deferred.
+
+---
+
 A Lean 4 + Mathlib scaffold that formalizes **Shor–Laflamme quantum weight
 enumerators** (`A_j`, `B_j`, plus Rains' shadow `Sh_j`) as an API on
 [QECLean](https://github.com/QECLean/QECLean)'s stabilizer codes. It also contains
