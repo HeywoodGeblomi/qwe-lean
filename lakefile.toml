@@ -36,3 +36,15 @@ name = "QWE"
 # Sphere-Packing-Lean (Cohn–Elkies LP bound) pins v4.37.0-rc1 and is a
 # structural analog only (continuous Fourier/Schwartz), not reused code.
 # ---------------------------------------------------------------------------
+
+# ---------------------------------------------------------------------------
+# A(32,12,15) exchange checker (A32Cert/README.md). `A32Cert.Check` is core Lean only (no
+# Mathlib) so it can be precompiled to a shared library and run natively (by `native_decide`
+# and by the `a32check` executable). The soundness theorem `check_sound` is in
+# `QWE/Pruning/A32Sound.lean` and is kernel-checked; the per-code certificates under
+# `A32Certs/` trust `native_decide` (compiler + runtime, level 1 in arXiv:2612.06857).
+# ---------------------------------------------------------------------------
+[[lean_lib]]
+name = "A32Cert"
+roots = ["A32Cert.Check"]
+precompileModules = true
