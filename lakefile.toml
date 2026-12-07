@@ -46,5 +46,15 @@ name = "QWE"
 # ---------------------------------------------------------------------------
 [[lean_lib]]
 name = "A32Cert"
-roots = ["A32Cert.Check"]
+roots = ["A32Cert.Check", "A32Cert.Data"]
 precompileModules = true
+
+# native_decide certificates and negative tests (one module per code); not precompiled.
+[[lean_lib]]
+name = "A32Certs"
+globs = ["A32Certs.+"]
+
+[[lean_exe]]
+name = "a32check"
+root = "a32tools.Run"
+supportInterpreter = false
