@@ -30,7 +30,7 @@ Here "conflict" is `|a ∩ b| ≥ 10`, which for weight-15 words is exactly
 What is proved here: the conflict test, the pruning rule, the pool-completeness
 consequence and maximality = "no improving 0-exchange". What is NOT proved here: that
 `scan.c`/`exch.c` implement this correctly, the connectivity reduction in `exch.c`'s
-DFS, and its max-independent-set branch and bound. See `README` gap note at the end.
+DFS, and its max-independent-set branch and bound.
 -/
 
 @[expose] public section
