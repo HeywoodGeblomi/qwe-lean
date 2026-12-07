@@ -264,14 +264,21 @@ Status of each item, hardest first:
    (`Weight3/Rate.lean`, `weight3_rate_bound`). Weight-1 factor stripping,
    qubit degree counting, and "every weight-3 row meets a degree-≥3 qubit".
    The final arithmetic is `lemma17_arith`, by `omega`.
-7. **Certifying the `n ≤ 9` table.** **OPEN (in progress).** Given gaps 1–4,
-   each `W_opt(n,k,d) ≥ w` entry is a finite family of rational LPs. Their
-   Farkas certificates (`FarkasCert.infeasible`, proved) are generated
-   externally (`lp-probe/` with `leanprover/lp` / SoPlex, or a standalone
-   exact script), emitted as `.lean` ℚ data, and checked here; the two
-   toolchains are never unified. The matching upper bounds (constructions)
-   follow the `Code412` decide-route pattern. The `b_single` / `b_overlap`
-   recursion must be certified bottom-up in `n`.
+7. **Certifying the `n ≤ 9` table.** **Lower bounds CLOSED**
+   (`LP/Certificate.lean`, `LP/Table1Certs.lean`, `LP/Table1.lean`).
+   `table1_lower_bound`: for every `n ≤ 9`, `k ≥ 1`, `d ≥ 2` and every
+   `[[n,k,d]]` code, a finite Table 1 entry `w` gives `w ≤ codeWeight`
+   (`table1_le`), and every other triple (Table 1's `∞` and the triples it
+   omits) has no code (`table1_none`). The LPs are written as integer rows
+   that mirror `StandardLP` / `WeightLP`, and a `Bool` Farkas checker with a
+   proved soundness lemma checks them. The 28 weight-LP and 171
+   standard-LP certificates are exact; `lp-cert/gen_lean.py` generates them with
+   an exact rational simplex, and the kernel checks them with `decide +kernel`
+   (about 13 s in total, no `native_decide`). `lp-cert/alg1.py` reproduces
+   Table 1 with `b_single = b_overlap = 0`, so neither flag is needed. For
+   `w = 3` the proof uses Theorem 12 (`weight3_of_param`). **Open:** the
+   matching upper bounds (App. J constructions, `Code412` decide-route
+   pattern).
 8. **SDP extensions** (not in this paper; arXiv:2408.10323): would need a
    Lean-checkable PSD certificate format (rational `LDLᵀ`). Out of scope; csdp-ffi
    is dropped from this project.

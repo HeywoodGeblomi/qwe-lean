@@ -121,17 +121,17 @@ open QWE
 #print axioms QWE.L13.red_core
 #print axioms QWE.L13.triple_distinct
 #print axioms QWE.L13.reduce_I_to_II
--- Gap 5 Lemma-13 Step 3 t61u: E step + two-label bound (table (55) bypassed)
+-- Gap 5 Lemma-13 Step 3: E step + two-label bound (table (55) bypassed)
 #print axioms QWE.L13.quad_distinct
 #print axioms QWE.L13.MinBasis.confine_row
 #print axioms QWE.L13.MinBasis.exists_pin_D_row
 #print axioms QWE.L13.MinBasis.pattern_II_false
 #print axioms QWE.L13.MinBasis.two_label
--- Gap 5 Lemma-13 Step 2 t62u: exactly-two-labels + relabel support invariance + (O) overlap
+-- Gap 5 Lemma-13 Step 2: exactly-two-labels + relabel support invariance + (O) overlap
 #print axioms QWE.L13.MinBasis.exactly_two_labels
 #print axioms QWE.L13.supp_relabel
 #print axioms QWE.L13.MinBasis.mismatch_struct
--- Gap 5 Lemma-13 Step 2 t63u: odd-cycle extraction + bipartite mismatch graph + CSS reduction
+-- Gap 5 Lemma-13 Step 2: odd-cycle extraction + bipartite mismatch graph + CSS reduction
 #print axioms QWE.L13.colorable_two_of_no_oddCW
 #print axioms QWE.L13.oddCW_split_repeat
 #print axioms QWE.L13.oddCW_split_chord
@@ -148,7 +148,7 @@ open QWE
 #print axioms QWE.L13.card_biUnion_supp_le
 #print axioms QWE.L13.MinBasis.mismatch_graph_bipartite
 #print axioms QWE.L13.MinBasis.css_reduce
--- Gap 5 Lemma-13 Step 3 t64u: CSS-case incidence-count groundwork
+-- Gap 5 Lemma-13 Step 3: CSS-case incidence-count groundwork
 #print axioms QWE.L13.pureX_eqX
 #print axioms QWE.L13.pureZ_eqZ
 #print axioms QWE.L13.css_both_labels
@@ -156,36 +156,50 @@ open QWE
 #print axioms QWE.L13.css_le_two_Z
 #print axioms QWE.L13.css_case_false_of_tr3
 #print axioms QWE.L13.mem_coinc_iff
--- Gap 5 Lemma-13 Step 3 t65u: general minimality replacement
+-- Gap 5 Lemma-13 Step 3: general minimality replacement
 #print axioms QWE.L13.MinBasis.replace_ge
--- Gap 5 Lemma-13 Step 3 t65u: projections + same-type expansion
+-- Gap 5 Lemma-13 Step 3: projections + same-type expansion
 #print axioms QWE.L13.projZ_pureX
 #print axioms QWE.L13.projZ_pureZ
 #print axioms QWE.L13.css_pureZ_expansion
--- Gap 5 Lemma-13 Step 3 t65u: no-neighbour exclusion
+-- Gap 5 Lemma-13 Step 3: no-neighbour exclusion
 #print axioms QWE.L13.css_weight3_X_has_double
--- Gap 5 Lemma-13 Step 3 t65u: C ∈ B (opposite-type weight-2 commuting Pauli is a basis row)
+-- Gap 5 Lemma-13 Step 3: C ∈ B (opposite-type weight-2 commuting Pauli is a basis row)
 #print axioms QWE.L13.css_Cij_mem_basis
--- Gap 5 Lemma-13 Step 3 t68u: Z-symmetric mirrors
+-- Gap 5 Lemma-13 Step 3: Z-symmetric mirrors
 #print axioms QWE.L13.projX_pureZ
 #print axioms QWE.L13.projX_pureX
 #print axioms QWE.L13.css_pureX_expansion
 #print axioms QWE.L13.css_weight3_Z_has_double
 #print axioms QWE.L13.css_Cij_mem_basis_Z
--- Gap 5 Lemma-13 Step 3 t68u: weight-2 neighbour lemma
+-- Gap 5 Lemma-13 Step 3: weight-2 neighbour lemma
 #print axioms QWE.L13.css_weight2_Z_has_double
 #print axioms QWE.L13.css_weight2_X_has_double
--- Gap 5 Lemma-13 Step 3 t68u: doubled-incidence set P and counting helper
+-- Gap 5 Lemma-13 Step 3: doubled-incidence set P and counting helper
 #print axioms QWE.L13.mem_dblSet
 #print axioms QWE.L13.mem_chargeSet
 #print axioms QWE.L13.card_filter_dbl_le
--- Gap 5 Lemma-13 Step 3 t68u: per-row charges and the pairing bound
+-- Gap 5 Lemma-13 Step 3: per-row charges and the pairing bound
 #print axioms QWE.L13.css_charge_card_X
 #print axioms QWE.L13.css_charge_card_Z
 #print axioms QWE.L13.css_tr3
--- Lemma 13 closed (t68u): core13 and downstream
+-- Lemma 13 closed: core13 and downstream
 #print axioms QWE.L13.core13
 #print axioms QWE.L13.W3_card_le
 #print axioms QWE.distance_le_two_of_W3
 #print axioms QWE.weight3_distance_le_two
 #print axioms QWE.weight3_characterization
+-- Gap 7 piece 1 (certificate checker + bridge)
+#print axioms QWE.Cert.checkCert_sound
+#print axioms QWE.Cert.stdRows_hold
+#print axioms QWE.Cert.weightRows_hold
+#print axioms QWE.Cert.isEmpty_of_checkStd
+#print axioms QWE.Cert.le_codeWeight_of_checkEntry
+-- Gap 7 pieces 2-3 (Table 1 certificates, n ≤ 9 lower bounds)
+#print axioms QWE.Cert.checks_9
+#print axioms QWE.Cert.checkTriple_sound
+#print axioms QWE.Cert.table1_lower_bound
+#print axioms QWE.Cert.table1_le
+#print axioms QWE.Cert.table1_none
+#print axioms QWE.Cert.W_8_3_3
+#print axioms QWE.Cert.no_9_4_3
