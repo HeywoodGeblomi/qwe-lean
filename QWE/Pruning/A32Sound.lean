@@ -10,9 +10,9 @@ public import Mathlib.Data.List.Pairwise
 /-!
 # Soundness of the executable A(32,12,15) exchange checker
 
-Everything in this file is kernel-checked (zero `sorry`, standard axioms only). Instances of the
-checker proved by `native_decide` live elsewhere (`A32Certs/`) and carry the extra
-`native_decide` trust (Lean compiler and runtime).
+Everything in this file is kernel-checked (zero `sorry`, standard axioms only). It does not
+prove `check M r = true` for any of the stored lists. `A32Certs/` still has optional
+`native_decide` proofs of that fact; the kernel code certificates do not import them.
 -/
 
 @[expose] public section
@@ -344,9 +344,9 @@ theorem map_fst_filter_pairs (P : List ℕ) (g : ℕ → List ℕ) (f : ℕ → 
 `A(32,12,15)` code and that it has no improving exchange removing at most `r` words.
 
 Trust: this theorem is kernel-checked (zero `sorry`, axioms `propext`, `Classical.choice`,
-`Quot.sound`). It says nothing about how `check M r = true` was obtained: when that is by
-`native_decide` (see `A32Certs/`), the instance additionally trusts the Lean compiler and
-runtime (`Lean.ofReduceBool`-style axiom, level 1 in arXiv:2612.06857), not just the kernel. -/
+`Quot.sound`). It says nothing about how `check M r = true` was obtained. A `native_decide`
+proof of that fact (see `A32Certs/`) would add a compiler/runtime axiom; no such proof is
+used by `A32Results`. -/
 theorem check_sound (M : List ℕ) (r : ℕ) (h : check M r = true) :
     IsCode (codeOf M) ∧ ¬ ∃ R I, IsImprovingExchange (codeOf M) R I r := by
   simp only [check, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq, beq_iff_eq] at h
