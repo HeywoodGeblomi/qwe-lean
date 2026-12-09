@@ -1,6 +1,9 @@
-import QWE.LP.Odd1153
-import QWE.LP.Table2
-import QWE.Certs.Pat1153Spec
+module
+
+public import QWE.LP.Odd1153
+public import QWE.LP.Table2
+public import QWE.Certs.Pat1153Spec
+public import QWE.Certs.CountK
 
 set_option maxHeartbeats 2000000
 set_option maxRecDepth 10000
@@ -412,18 +415,7 @@ theorem wt_add_formula (v w : SV n) :
   rw [← Finset.mul_sum] at hsum
   exact hsum
 
-def locPair (p q : ZMod 2 × ZMod 2) : ZMod 2 := p.1 * q.2 + p.2 * q.1
-
-theorem locPair_zero_left (q : ZMod 2 × ZMod 2) : locPair 0 q = 0 := by simp [locPair]
-
-theorem locPair_zero_right (p : ZMod 2 × ZMod 2) : locPair p 0 = 0 := by simp [locPair]
-
 theorem locPair_self (p : ZMod 2 × ZMod 2) : locPair p p = 0 := by
-  decide +revert
-
-theorem locPair_ne (p q : ZMod 2 × ZMod 2) (hp : p ≠ 0) (hq : q ≠ 0) (hne : p ≠ q) :
-    locPair p q = 1 := by
-  revert hp hq hne
   decide +revert
 
 theorem sum_locPair_card (v w : SV n) :

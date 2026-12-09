@@ -65,6 +65,11 @@ REQUIRED = [
     "QWE.Cert.Wopt_11_2_4",
     "QWE.Cert.W_12_7_2",
     "QWE.Cert.Wopt_12_7_2",
+    "QWE.Cert.refute_rest_1153",
+    "QWE.Cert.patterns_all_bad_1153",
+    "QWE.Cert.no_51_1153",
+    "QWE.Cert.W_11_5_3",
+    "QWE.Cert.Wopt_11_5_3",
 ]
 
 

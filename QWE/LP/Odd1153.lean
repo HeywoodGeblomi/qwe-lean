@@ -1,5 +1,7 @@
-import QWE.LP.OddRow
-import Mathlib.Tactic.IntervalCases
+module
+
+public import QWE.LP.OddRow
+public import Mathlib.Tactic.IntervalCases
 
 set_option maxHeartbeats 100000000
 

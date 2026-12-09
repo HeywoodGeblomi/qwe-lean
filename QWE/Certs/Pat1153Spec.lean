@@ -1,4 +1,8 @@
-import QWE.Certs.Pat1153
+module
+
+public import QWE.Certs.Pat1153
+
+@[expose] public section
 
 open QWE.Cert
 

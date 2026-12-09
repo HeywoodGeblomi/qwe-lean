@@ -1,3 +1,5 @@
+module
+
 /-!
 # Core-pattern obstruction for `W_opt(11,5,3) ≥ 7`
 

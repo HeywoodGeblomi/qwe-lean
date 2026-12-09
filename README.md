@@ -357,10 +357,19 @@ Status of each item, hardest first:
    character on the stabilizer (`even_weight_mul`), so a mixed-parity group
    generated in weight `≤ 4` has odd-weight mass at least 1 up to 4. That row,
    with `b_single`, refutes all 17 admissible points at `w = 4`; the weight-5
-   witness supplies the matching upper bound. The entries whose Lean lower
-   bound is still strictly below the best known weight — `(10,2,4)`,
-   `(10,3,3)`, `(11,3,3)`, `(11,5,3)`, `(12,2,4)`, `(12,4,3)` —
-   are not closed here. `W_opt(12,7,2) = 6` is Proposition 29 (Appendix K):
+   witness supplies the matching upper bound. `W_opt(11,5,3) = 7` is
+   `QWE/LP/Odd1153.lean`, `QWE/Certs/Pat1153.lean` and `QWE/Certs/No511153.lean`.
+   The flags-off LP gives `≥ 6`. At weight 6, `A₁ > 0` would be an `[[10,5,3]]`
+   code, which `table2_none` rules out. `A₁ = 0` leaves one admissible point,
+   `(y, parity) = (5, 1)`: one weight-5 generator and five weight-6 generators.
+   MacWilliams pins that enumerator. Every 5-tuple of cores of the weight-6
+   basis on the weight-5 support is one of 45 normalized patterns, and every
+   such 5-tuple has a nonempty subset sum whose agree/clash counts cannot be a
+   stabilizer (`patterns_all_bad_1153`, `no_51_1153`). The weight-7 witness
+   supplies the matching upper bound. The entries whose Lean lower bound is
+   still strictly below the best known weight — `(10,2,4)`, `(10,3,3)`,
+   `(11,3,3)`, `(12,2,4)`, `(12,4,3)` — are not closed here.
+   `W_opt(12,7,2) = 6` is Proposition 29 (Appendix K):
    `QWE/Certs/CountK.lean`, using `W_opt(11,7,2) = 6` to rule out a weight-1
    factor and then an incidence-parity count on a weight-`≤ 5` basis.
 8. **SDP extensions** (not in this paper; arXiv:2408.10323): would need a

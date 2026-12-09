@@ -373,3 +373,11 @@ open QWE
 #print axioms QWE.Cert.dist_12_7_2
 #print axioms QWE.Cert.gensWeight_12_7_2
 #print axioms QWE.Cert.Wopt_12_7_2
+-- W_opt(11,5,3) = 7: one odd generator, core patterns, weight-7 witness
+#print axioms QWE.Cert.refute_rest_1153
+#print axioms QWE.Cert.patterns_all_bad_1153
+#print axioms QWE.Cert.no_51_1153
+#print axioms QWE.Cert.W_11_5_3
+#print axioms QWE.Cert.dist_11_5_3
+#print axioms QWE.Cert.gensWeight_11_5_3
+#print axioms QWE.Cert.Wopt_11_5_3
