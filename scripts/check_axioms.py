@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Fail unless every `#print axioms` report uses only the three standard axioms.
 
-The distance-four theorems must appear. Declarations that do not depend on any
-axioms are accepted.
+The distance-four theorems and the Table 2 upper-bound equalities must appear.
+Declarations that do not depend on any axioms are accepted.
 """
 
 import re
@@ -19,6 +19,44 @@ REQUIRED = [
     "QWE.Code1233.enumB_12_3_3",
     "QWE.Code1233.distance_12_3_3",
     "QWE.Code1233.logicals_weight_three",
+    "QWE.Cert.Wopt_10_1_2",
+    "QWE.Cert.Wopt_10_1_3",
+    "QWE.Cert.Wopt_10_2_2",
+    "QWE.Cert.Wopt_10_2_3",
+    "QWE.Cert.Wopt_10_3_2",
+    "QWE.Cert.Wopt_10_4_2",
+    "QWE.Cert.Wopt_10_4_3",
+    "QWE.Cert.Wopt_10_5_2",
+    "QWE.Cert.Wopt_10_6_2",
+    "QWE.Cert.Wopt_10_7_2",
+    "QWE.Cert.Wopt_10_8_2",
+    "QWE.Cert.Wopt_11_1_2",
+    "QWE.Cert.Wopt_11_1_3",
+    "QWE.Cert.Wopt_11_1_5",
+    "QWE.Cert.Wopt_11_2_2",
+    "QWE.Cert.Wopt_11_2_3",
+    "QWE.Cert.Wopt_11_3_2",
+    "QWE.Cert.Wopt_11_4_2",
+    "QWE.Cert.Wopt_11_4_3",
+    "QWE.Cert.Wopt_11_5_2",
+    "QWE.Cert.Wopt_11_6_2",
+    "QWE.Cert.Wopt_11_7_2",
+    "QWE.Cert.Wopt_11_8_2",
+    "QWE.Cert.Wopt_12_1_2",
+    "QWE.Cert.Wopt_12_1_3",
+    "QWE.Cert.Wopt_12_1_5",
+    "QWE.Cert.Wopt_12_2_2",
+    "QWE.Cert.Wopt_12_2_3",
+    "QWE.Cert.Wopt_12_3_2",
+    "QWE.Cert.Wopt_12_3_3",
+    "QWE.Cert.Wopt_12_4_2",
+    "QWE.Cert.Wopt_12_5_2",
+    "QWE.Cert.Wopt_12_5_3",
+    "QWE.Cert.Wopt_12_6_2",
+    "QWE.Cert.Wopt_12_6_3",
+    "QWE.Cert.Wopt_12_8_2",
+    "QWE.Cert.Wopt_12_9_2",
+    "QWE.Cert.Wopt_12_10_2",
 ]
 
 
