@@ -382,7 +382,13 @@ Status of each item, hardest first:
    `(12,2,4)` — are not closed here. `(10,2,4)` and `(12,2,4)` are the
    Danielsen–Parker cases: Theorem 4 only gives weight at least 4.
    `(11,3,3) ≥ 5` is not a consequence of Theorem 22, since `132 ≤ 136` at
-   weight 4. `W_opt(12,7,2) = 6` is Proposition 29 (Appendix K):
+   weight 4. `QWE/Certs/Upper1133.lean` checks a weight-5 witness, so
+   `W_opt(11,3,3) ≤ 5`, but the entry is not exact: the weight LP
+   (MacWilliams, shadow, growth, parity, and `b_single`) stays feasible for
+   several admissible `(y, parity)` points at weight 4 once `A₁ = 0`.
+   `A₁ > 0` would shorten to an `[[10,3,3]]` code of weight at most 4, which
+   `W_opt(10,3,3) = 5` rules out. Table 2 stays 48/51 exact.
+   `W_opt(12,7,2) = 6` is Proposition 29 (Appendix K):
    `QWE/Certs/CountK.lean`, using `W_opt(11,7,2) = 6` to rule out a weight-1
    factor and then an incidence-parity count on a weight-`≤ 5` basis.
 8. **SDP extensions** (not in this paper; arXiv:2408.10323): would need a

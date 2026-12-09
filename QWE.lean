@@ -39,6 +39,7 @@ public import QWE.Certs.No511153
 public import QWE.Certs.Thm22Arith
 public import QWE.Certs.Thm22
 public import QWE.Certs.WoptThm22
+public import QWE.Certs.Upper1133
 
 /-!
 # QWE — quantum weight enumerators on top of QECLean
