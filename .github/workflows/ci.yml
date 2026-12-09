@@ -19,6 +19,9 @@ jobs:
       - name: kernel axiom check
         run: |
           set -euo pipefail
+          # The default `lake build` is `QWE`, which does not import the A32
+          # certificates. Build them before the axiom script reads their oleans.
+          lake build QWE.Pruning.A32Results
           lake env lean scripts/Axioms.lean | tee axioms-core.txt
           python3 scripts/check_axioms.py axioms-core.txt
 
