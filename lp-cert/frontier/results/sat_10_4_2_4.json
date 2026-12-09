@@ -1,0 +1,46 @@
+{
+ "status": "found",
+ "gens": [
+  "YZIIIZYIII",
+  "XXIXIIIZII",
+  "IIZIIXZIYI",
+  "IIIZYIIXIZ",
+  "IIIXXXZIII",
+  "IIXXIIIIZX"
+ ],
+ "analysis": {
+  "n": 10,
+  "k": 4,
+  "d": 2,
+  "codeWeight": 4,
+  "maxGenWeight": 4,
+  "A": [
+   1,
+   0,
+   0,
+   0,
+   8,
+   0,
+   14,
+   0,
+   23,
+   0,
+   18
+  ],
+  "B": [
+   1,
+   0,
+   23,
+   32,
+   298,
+   800,
+   2542,
+   4064,
+   4805,
+   2784,
+   1035
+  ],
+  "min_logicals": 23
+ },
+ "t": 0.0063648223876953125
+}

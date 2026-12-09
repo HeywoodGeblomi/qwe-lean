@@ -1,0 +1,52 @@
+{
+ "status": "found",
+ "gens": [
+  "ZXIXIXIIIXX",
+  "XZIIXXXIXII",
+  "IIZXXXXIIXI",
+  "XIXZIXIXIXI",
+  "ZIXXZIIXXII",
+  "XXXXXZIIIII",
+  "ZIXIXXZZIII",
+  "IIXIXIYXYIX",
+  "IYIXIXYXIZI",
+  "IYXIIXZIIXY"
+ ],
+ "analysis": {
+  "n": 11,
+  "k": 1,
+  "d": 5,
+  "codeWeight": 6,
+  "maxGenWeight": 6,
+  "A": [
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   198,
+   0,
+   495,
+   0,
+   330,
+   0
+  ],
+  "B": [
+   1,
+   0,
+   0,
+   0,
+   0,
+   198,
+   198,
+   990,
+   495,
+   1650,
+   330,
+   234
+  ],
+  "min_logicals": 198
+ },
+ "source": "qldpc-challenge codes/11-1-5.json, re-based to a greedy weight-optimal basis"
+}

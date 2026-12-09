@@ -1,0 +1,50 @@
+{
+ "status": "found",
+ "gens": [
+  "XZIIXIXZZIYX",
+  "XYZYIZYIIIXZ",
+  "IIYXIZYZIXYY",
+  "YIIIIXZZZZXY",
+  "IZZZYXIYZIYI",
+  "ZIYZYYYZXIII"
+ ],
+ "analysis": {
+  "n": 12,
+  "k": 6,
+  "d": 3,
+  "codeWeight": 8,
+  "maxGenWeight": 8,
+  "A": [
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   27,
+   0,
+   36,
+   0,
+   0
+  ],
+  "B": [
+   1,
+   0,
+   0,
+   108,
+   621,
+   3024,
+   10584,
+   26568,
+   51867,
+   66384,
+   61704,
+   32940,
+   8343
+  ],
+  "min_logicals": 108
+ },
+ "t": 0.44519901275634766
+}

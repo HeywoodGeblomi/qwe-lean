@@ -1,0 +1,55 @@
+{
+ "status": "found",
+ "gens": [
+  "ZXIXIXIIIXXI",
+  "XZIIXXXIXIII",
+  "IIZXXXXIIXII",
+  "XIXZIXIXIXII",
+  "ZIXXZIIXXIII",
+  "XXXXXZIIIIII",
+  "ZIXIXXZZIIII",
+  "IIXIXIYXYIXI",
+  "IYIXIXYXIZII",
+  "IYXIIXZIIXYI",
+  "IIIIIIIIIIIZ"
+ ],
+ "analysis": {
+  "n": 12,
+  "k": 1,
+  "d": 5,
+  "codeWeight": 6,
+  "maxGenWeight": 6,
+  "A": [
+   1,
+   1,
+   0,
+   0,
+   0,
+   0,
+   198,
+   198,
+   495,
+   495,
+   330,
+   330,
+   0
+  ],
+  "B": [
+   1,
+   1,
+   0,
+   0,
+   0,
+   198,
+   396,
+   1188,
+   1485,
+   2145,
+   1980,
+   564,
+   234
+  ],
+  "min_logicals": 198
+ },
+ "source": "padding of wit_11_1_5_6"
+}

@@ -1,0 +1,54 @@
+{
+ "status": "found",
+ "gens": [
+  "IYIIZIIIIXXI",
+  "XIIZIIIZZIII",
+  "IIYIIXYIIIIY",
+  "YIYZIIIXIXII",
+  "IIZYIZIXIIXI",
+  "IYIXIIYZXIII",
+  "IIIXZIZYIIIX",
+  "IIIZXZZIIIZI",
+  "IXIIIYIIZIYX",
+  "ZIIIIXIIXZYI"
+ ],
+ "analysis": {
+  "n": 12,
+  "k": 2,
+  "d": 4,
+  "codeWeight": 5,
+  "maxGenWeight": 5,
+  "A": [
+   1,
+   0,
+   0,
+   0,
+   3,
+   12,
+   20,
+   108,
+   243,
+   260,
+   204,
+   132,
+   41
+  ],
+  "B": [
+   1,
+   0,
+   0,
+   0,
+   57,
+   192,
+   584,
+   1728,
+   3267,
+   4160,
+   3768,
+   2112,
+   515
+  ],
+  "min_logicals": 54
+ },
+ "source": "Y. Zhang, lowweight-two-logical-distance-four v1 (2026-11-17), Table 1"
+}
