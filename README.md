@@ -109,6 +109,8 @@ warnings**. A clean build is 6561 jobs.
 | `QWE/Certs/Table2.lean` | attaining codes on top of `table2_le`: `W_opt(12,4,4)=7`, `W_opt(12,3,4)=6`, `W_opt(n,1,4)=4` for `n=10,11,12` | **proved, no `sorry`, no `native_decide`** |
 | `QWE/Certs/Table2Upper10.lean`, `QWE/Certs/Table2Upper11.lean`, `QWE/Certs/Table2Upper12.lean` | further Table 2 equalities `W_opt(n,k,d)=w` where `table2_le` already meets a witness of weight `w` (38 entries; `W_opt(12,3,3)=4` reuses `Code1233`) | **proved, no `sorry`, no `native_decide`** |
 | `QWE/Certs/Wopt1124.lean` | weight-5 `[[11,2,4]]` witness; `W_opt(11,2,4) = 5` | **proved, no `sorry`, no `native_decide`** |
+| `QWE/Certs/Wopt1024.lean` | `(10,2,4)`: weight-5 enumerator pin (`forced_low`, `forced_tail`) and a weight-6 witness. Not `IsWopt` | **partial, no `sorry`, no `native_decide`** |
+| `QWE/Certs/Wopt1224Upper.lean` | weight-5 `[[12,2,4]]` witness (`codeWeight ≤ 5`). Not `IsWopt` | **upper bound only, no `sorry`, no `native_decide`** |
 | `QWE/Certs/CountK.lean` | Appendix K: `W_opt(12,7,2) = 6` | **proved, no `sorry`, no `native_decide`** |
 | `QWE/Certs/Code1233.lean` | `[[12,3,3]]` enumerators, distance 3, 36 weight-3 logicals | **proved, no `sorry`, no `native_decide`** |
 | `QWE/Enumerator/Concat.lean` | equal-coset substitution for concatenated stabilizer enumerators (`countWt_concat_subst`) | **proved, no `sorry`, no `native_decide`** |
@@ -379,8 +381,16 @@ Status of each item, hardest first:
    stabilizer (`patterns_all_bad_1153`, `no_51_1153`). The weight-7 witness
    supplies the matching upper bound. The entries whose Lean lower bound is
    still strictly below the best known weight — `(10,2,4)`, `(11,3,3)`,
-   `(12,2,4)` — are not closed here. `(10,2,4)` and `(12,2,4)` are the
-   Danielsen–Parker cases: Theorem 4 only gives weight at least 4.
+   `(12,2,4)` — are not closed as `IsWopt`. For `(10,2,4)`, `table2_le` gives
+   weight at least 5 and `code_10_2_4` has weight 6. `forced_low` and
+   `forced_tail` in `QWE/Certs/Wopt1024.lean` show that a weight-5 code would
+   have enumerator `A = (1,0,0,0,0,8,50,80,55,40,22)` and exactly five weight-2
+   shadow Paulis; the disjoint-support dimension contradiction is not finished,
+   so the entry is not marked exact. For `(12,2,4)`, `code_12_2_4` has weight
+   5. The lower bound is not improved: the weight LP, the odd-generator row,
+   and shortening to `W_opt(11,2,4) ≥ 5` stay feasible, and the
+   Danielsen–Parker census (1,323,363 graph parents) cannot be assumed without
+   an axiom outside `{propext, Classical.choice, Quot.sound}`.
    `(11,3,3) ≥ 5` is not a consequence of Theorem 22, since `132 ≤ 136` at
    weight 4. `W_opt(12,7,2) = 6` is Proposition 29 (Appendix K):
    `QWE/Certs/CountK.lean`, using `W_opt(11,7,2) = 6` to rule out a weight-1
