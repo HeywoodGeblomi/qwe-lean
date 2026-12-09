@@ -100,6 +100,7 @@ warnings**. A clean build is 6561 jobs.
 | `QWE/Examples/Code412.lean` | the paper's `[[4,1,2;3]]` code `⟨XXXI, IYYY, ZIZZ⟩` (Lemma 18) built with QECLean's decide route; distance 2 and weight-3 generators | **all proved, no sorry** |
 | `QWE/LP/SingleFlag.lean`, `QWE/LP/Table2Certs.lean`, `QWE/LP/Table2.lean` | Table 2 (`n = 10..12`) lower bounds: `table2_le`, `table2_none`, `W_11_4_3` | **proved, no `sorry`, no `native_decide`** |
 | `QWE/Certs/Table2.lean` | attaining codes on top of `table2_le`: `W_opt(12,4,4)=7`, `W_opt(12,3,4)=6`, `W_opt(n,1,4)=4` for `n=10,11,12` | **proved, no `sorry`, no `native_decide`** |
+| `QWE/Certs/Table2Upper10.lean`, `QWE/Certs/Table2Upper11.lean`, `QWE/Certs/Table2Upper12.lean` | further Table 2 equalities `W_opt(n,k,d)=w` where `table2_le` already meets a witness of weight `w` (38 entries; `W_opt(12,3,3)=4` reuses `Code1233`) | **proved, no `sorry`, no `native_decide`** |
 | `QWE/Certs/Code1233.lean` | `[[12,3,3]]` enumerators, distance 3, 36 weight-3 logicals | **proved, no `sorry`, no `native_decide`** |
 | `.github/workflows/ci.yml` | `lake build`, kernel axiom check, separate `native_decide` report for `A32Certs` | — |
 | `scripts/Axioms.lean` | `#print axioms` checks | — |
@@ -338,7 +339,15 @@ Status of each item, hardest first:
    are exact in `QWE/Certs/Table2.lean`: the lower bound is `table2_le`
    from `QWE/LP/Table2.lean`, and an explicit generator list attains it
    (`W_opt(12,4,4) = 7`, `W_opt(12,3,4) = 6`, `W_opt(n,1,4) = 4` for
-   `n = 10, 11, 12`). The other Table 2 upper bounds are not formalized.
+   `n = 10, 11, 12`). Thirty-eight further entries, where that same lower
+   bound already equals a verified witness, are exact in
+   `QWE/Certs/Table2Upper10.lean`, `Table2Upper11.lean` and `Table2Upper12.lean`
+   (source: arXiv:2601.19848 v2; generators from
+   `lp-cert/frontier/witnesses_table2.json`, except `W_opt(12,3,3) = 4`, which
+   reuses `QWE/Certs/Code1233.lean`). The entries whose Lean lower bound is
+   still strictly below the best known weight — `(10,2,4)`, `(10,3,3)`,
+   `(11,2,4)`, `(11,3,3)`, `(11,5,3)`, `(12,2,4)`, `(12,4,3)`, `(12,7,2)` —
+   are not closed here.
 8. **SDP extensions** (not in this paper; arXiv:2408.10323): would need a
    Lean-checkable PSD certificate format (rational `LDLᵀ`). Out of scope; csdp-ffi
    is dropped from this project.
@@ -348,6 +357,11 @@ re-prove them: `Wopt_12_4_4`, `Wopt_12_3_4`, `Wopt_10_1_4`, `Wopt_11_1_4` and
 `Wopt_12_1_4` call `table2_le`, and the matching generator lists from
 <https://research.shunyaekam.com/papers/distance-four/> (padding the `[[10,1,4]]`
 list by a single-qubit `Z` for `n = 11, 12`) supply the upper bounds.
+`QWE/Certs/Table2Upper10.lean`, `Table2Upper11.lean` and `Table2Upper12.lean`
+do the same for the 38 Table 2 entries (arXiv:2601.19848 v2) whose `table2_le`
+lower bound equals the weight of a witness in
+`lp-cert/frontier/witnesses_table2.json`. `W_opt(12,3,3) = 4` uses the code
+from `Code1233` rather than a second generator list.
 `QWE/Certs/Code1233.lean` checks the `[[12,3,3]]` generator list from the
 qldpc-challenge note `notes/12-3-3-s.md`: stabilizer enumerator
 `A = [1,0,0,0,9,0,32,0,171,0,288,0,11]`, normalizer enumerator `B` the
