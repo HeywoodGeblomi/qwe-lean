@@ -210,3 +210,14 @@ open QWE
 #print axioms QWE.Cert.Wopt_8_3_3
 #print axioms QWE.Cert.Wopt_9_6_2
 #print axioms QWE.Cert.table1_exact
+-- Table 2 (n = 10, 11, 12) lower bounds
+#print axioms QWE.Cert.succ_le_codeWeight_of_checkWS
+#print axioms QWE.Cert.checks2_12
+#print axioms QWE.Cert.checkSingle_11_4_3
+#print axioms QWE.Cert.table2LP_lower_bound
+#print axioms QWE.Cert.W_11_4_3
+#print axioms QWE.Cert.table2_lower_bound
+#print axioms QWE.Cert.table2_le
+#print axioms QWE.Cert.table2_none
+#print axioms QWE.Cert.W2_vs_paper_12
+#print axioms QWE.Cert.W_12_6_3
