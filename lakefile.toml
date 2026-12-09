@@ -39,10 +39,11 @@ name = "QWE"
 
 # ---------------------------------------------------------------------------
 # A(32,12,15) exchange checker (A32Cert/README.md). `A32Cert.Check` is core Lean only (no
-# Mathlib) so it can be precompiled to a shared library and run natively (by `native_decide`
-# and by the `a32check` executable). The soundness theorem `check_sound` is in
-# `QWE/Pruning/A32Sound.lean` and is kernel-checked; the per-code certificates under
-# `A32Certs/` trust `native_decide` (compiler + runtime, level 1 in arXiv:2612.06857).
+# Mathlib) so it can be precompiled to a shared library and run natively (by the optional
+# `A32Certs` `native_decide` path and by the `a32check` executable). The soundness theorem
+# `check_sound` is in `QWE/Pruning/A32Sound.lean` and is kernel-checked. The seven lists are
+# kernel-checked as codes in `A32Kernel` (`decide +kernel`). `A32Certs/` still trusts
+# `native_decide` for the full exchange scan and is not part of that kernel chain.
 # ---------------------------------------------------------------------------
 [[lean_lib]]
 name = "A32Cert"
@@ -50,9 +51,14 @@ roots = ["A32Cert.Check", "A32Cert.Data"]
 precompileModules = true
 
 # native_decide certificates and negative tests (one module per code); not precompiled.
+# Not imported by the kernel chain (`A32Kernel`, `QWE.Pruning.A32Results`).
 [[lean_lib]]
 name = "A32Certs"
 globs = ["A32Certs.+"]
+
+# Kernel-only A(32,12,15) code certificates (`decide +kernel`, one row at a time).
+[[lean_lib]]
+name = "A32Kernel"
 
 [[lean_exe]]
 name = "a32check"

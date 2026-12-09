@@ -22,12 +22,13 @@ jobs:
           lake env lean scripts/Axioms.lean | tee axioms-core.txt
           python3 scripts/check_axioms.py axioms-core.txt
 
-      # A32Certs / QWE.Pruning.A32Results use native_decide. They are built and
-      # reported, and are not part of the kernel-checked axiom budget above.
-      - name: native_decide A32 certificates
+      # A32 code certificates are kernel-checked inside scripts/Axioms.lean above.
+      # This step reports how many native_decide axioms those theorems still
+      # depend on. The expected count is zero.
+      - name: native_decide A32 report
         run: |
           set -euo pipefail
-          lake build QWE.Pruning.A32Results
-          echo "A32 exchange certificates are native_decide-trusted, not kernel-checked."
           lake env lean scripts/AxiomsA32.lean | tee axioms-a32.txt
-          grep -q native_decide axioms-a32.txt
+          count=$(grep -c native_decide axioms-a32.txt || true)
+          echo "native_decide A32 report: ${count} uses"
+          test "$count" -eq 0

@@ -1,4 +1,5 @@
 import QWE
+import QWE.Pruning.A32Results
 open QWE
 -- Scaffold basics
 #print axioms QWE.codeWeight_le_n
@@ -373,3 +374,20 @@ open QWE
 #print axioms QWE.Cert.dist_12_7_2
 #print axioms QWE.Cert.gensWeight_12_7_2
 #print axioms QWE.Cert.Wopt_12_7_2
+-- A(32,12,15) codes (kernel-checked row certificates; no native_decide)
+#print axioms QWE.Pruning.A32Results.certified_of_check
+#print axioms QWE.Pruning.A32Code.isCode_card_of_rows
+#print axioms QWE.Pruning.A32Results.best646_isCode
+#print axioms QWE.Pruning.A32Results.best646_card
+#print axioms QWE.Pruning.A32Results.ktl5k3_7_isCode
+#print axioms QWE.Pruning.A32Results.ktl5k3_7_card
+#print axioms QWE.Pruning.A32Results.r2l5k3_9_isCode
+#print axioms QWE.Pruning.A32Results.r2l5k3_9_card
+#print axioms QWE.Pruning.A32Results.r2l5k3_10_isCode
+#print axioms QWE.Pruning.A32Results.r2l5k3_10_card
+#print axioms QWE.Pruning.A32Results.r2l5k3_11_isCode
+#print axioms QWE.Pruning.A32Results.r2l5k3_11_card
+#print axioms QWE.Pruning.A32Results.te646a_isCode
+#print axioms QWE.Pruning.A32Results.te646a_card
+#print axioms QWE.Pruning.A32Results.te646b_isCode
+#print axioms QWE.Pruning.A32Results.te646b_card
