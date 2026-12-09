@@ -63,6 +63,8 @@ REQUIRED = [
     "QWE.Cert.checkOdd_11_2_4",
     "QWE.Cert.W_11_2_4",
     "QWE.Cert.Wopt_11_2_4",
+    "QWE.Cert.W_12_7_2",
+    "QWE.Cert.Wopt_12_7_2",
 ]
 
 

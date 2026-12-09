@@ -367,3 +367,9 @@ open QWE
 #print axioms QWE.Cert.dist_11_2_4
 #print axioms QWE.Cert.gensWeight_11_2_4
 #print axioms QWE.Cert.Wopt_11_2_4
+-- Appendix K: W_opt(12,7,2) = 6
+#print axioms QWE.Cert.uniform_column
+#print axioms QWE.Cert.W_12_7_2
+#print axioms QWE.Cert.dist_12_7_2
+#print axioms QWE.Cert.gensWeight_12_7_2
+#print axioms QWE.Cert.Wopt_12_7_2
