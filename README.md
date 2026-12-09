@@ -318,6 +318,20 @@ Status of each item, hardest first:
    single-qubit `Z` per padding qubit). Each one's independence, commutation,
    exact distance and generator weight are checked by `decide +kernel`, as
    for `Code412` (about 45 s in total). No `native_decide` is used anywhere.
+7b. **Certifying Table 2 (`n = 10, 11, 12`), lower bounds.** (`LP/SingleFlag.lean`,
+   `LP/Table2Certs.lean`, `LP/Table2.lean`; generator `lp-cert/gen_table2.py`, data
+   `lp-cert/table2_data.py`.) `table2_lower_bound`: for `10 ≤ n ≤ 12`, `k ≥ 1`, `d ≥ 2`
+   and every `[[n,k,d]]` code, a finite entry `W2 n k d = some w` gives
+   `w ≤ codeWeight` (`table2_le`), and `W2 n k d = none` means no code exists
+   (`table2_none`). 207 weight-LP, 251 standard-LP and 13 `b_single` certificates
+   are exact and kernel-checked with `decide +kernel` (no `native_decide`).
+   `W2_vs_paper_n` checks `W2` against the printed table: it matches every lower
+   bound and every `∞` except the three entries the paper proves outside
+   Algorithm 1, where it is one less: `(10,3,3)` and `(12,4,3)` (paper `≥ 5` via
+   Theorem 4; here `≥ 4`) and `(12,7,2)` (paper `≥ 6` via App. K; here `≥ 5`).
+   `(11,4,3) ≥ 5` uses the proved `b_single` step (`single_flag_sound`, Lemma 8)
+   on top of `(10,4,3) ≥ 6`; `b_overlap` is not used. Table 2's upper bounds
+   (constructions) are not formalized.
 8. **SDP extensions** (not in this paper; arXiv:2408.10323): would need a
    Lean-checkable PSD certificate format (rational `LDLᵀ`). Out of scope; csdp-ffi
    is dropped from this project.
