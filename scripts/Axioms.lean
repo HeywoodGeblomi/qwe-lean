@@ -1,4 +1,5 @@
 import QWE
+import QWE.Pruning.A32Results
 open QWE
 -- Scaffold basics
 #print axioms QWE.codeWeight_le_n
@@ -373,6 +374,34 @@ open QWE
 #print axioms QWE.Cert.dist_12_7_2
 #print axioms QWE.Cert.gensWeight_12_7_2
 #print axioms QWE.Cert.Wopt_12_7_2
+-- [[49,1,9]] concatenated Steane enumerators
+#print axioms QWE.Concat.countWt_concat_subst
+#print axioms QWE.Code4919.steane_equalCoset
+#print axioms QWE.Code4919.gens_map_rowsCat
+#print axioms QWE.Code4919.substLen_eq_A49
+#print axioms QWE.Code4919.enumA_49_1_9
+#print axioms QWE.Code4919.sum_enumA_49
+#print axioms QWE.Code4919.enumB_49_1_9
+#print axioms QWE.Code4919.sum_enumB_49
+#print axioms QWE.Code4919.distance_49_1_9
+#print axioms QWE.Code4919.logicals_weight_nine
+-- A(32,12,15) codes (kernel-checked row certificates; no native_decide)
+#print axioms QWE.Pruning.A32Results.certified_of_check
+#print axioms QWE.Pruning.A32Code.isCode_card_of_rows
+#print axioms QWE.Pruning.A32Results.best646_isCode
+#print axioms QWE.Pruning.A32Results.best646_card
+#print axioms QWE.Pruning.A32Results.ktl5k3_7_isCode
+#print axioms QWE.Pruning.A32Results.ktl5k3_7_card
+#print axioms QWE.Pruning.A32Results.r2l5k3_9_isCode
+#print axioms QWE.Pruning.A32Results.r2l5k3_9_card
+#print axioms QWE.Pruning.A32Results.r2l5k3_10_isCode
+#print axioms QWE.Pruning.A32Results.r2l5k3_10_card
+#print axioms QWE.Pruning.A32Results.r2l5k3_11_isCode
+#print axioms QWE.Pruning.A32Results.r2l5k3_11_card
+#print axioms QWE.Pruning.A32Results.te646a_isCode
+#print axioms QWE.Pruning.A32Results.te646a_card
+#print axioms QWE.Pruning.A32Results.te646b_isCode
+#print axioms QWE.Pruning.A32Results.te646b_card
 -- Theorem 22: W_opt(10,3,3) = 5 and W_opt(12,4,3) = 5
 #print axioms QWE.thm22_weight
 #print axioms QWE.Cert.W_10_3_3

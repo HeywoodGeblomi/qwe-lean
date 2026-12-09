@@ -24,6 +24,8 @@ public import QWE.Examples.Code412
 public import QWE.Examples.Table1Codes
 public import QWE.Certs.Table2
 public import QWE.Certs.Code1233
+public import QWE.Enumerator.Concat
+public import QWE.Certs.Code4919
 public import QWE.Certs.Table2Upper10
 public import QWE.Certs.Table2Upper11
 public import QWE.Certs.Table2Upper12
