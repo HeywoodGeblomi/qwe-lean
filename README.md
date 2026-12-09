@@ -14,10 +14,10 @@ lake env lean scripts/Axioms.lean
 ### Reproducible check
 
 | Check | Command | Expected | Recorded (date, host, commit) |
-| --- | --- | --- | --- | --- |
+| --- | --- | --- | --- |
 | Baseline `lake build` on `main` | `lake update` (Mathlib cache via the QECLean hook) then `lake build` | exit 0, `Build completed successfully` | 2026-12-09, host `cursor` (Linux x86_64), `main` `d0b6d07365ffe38f1239f00c49a5314e8f8e7d67`. Cache: 9111 mathlib oleans downloaded during `lake update` (~51s, including the cache executable). `lake build`: exit 0, 6569 jobs, 176s. Pre-existing deprecation warnings; no errors. |
-| `lake build` with the distance-four certificates | `lake build` | exit 0, `Build completed successfully` | 2026-12-09, host `cursor`, `f589c1dfd64d9e8d05d726427038190737266e50`. Exit 0, 6573 jobs. A warm rebuild replayed in 3s; the first elaboration of `QWE/Certs/Table2.lean` and `QWE/Certs/Code1233.lean` is the `decide +kernel` cost (n=12 distance checks and the `2^9` stabilizer enumeration). |
-| Kernel axiom check | `lake env lean scripts/Axioms.lean` then `python3 scripts/check_axioms.py` | every reported axiom is in `{propext, Classical.choice, Quot.sound}`, including `Wopt_12_4_4`, `Wopt_12_3_4`, `Wopt_10_1_4`, `Wopt_11_1_4`, `Wopt_12_1_4`, `enumA_12_3_3`, `enumB_12_3_3`, `distance_12_3_3`, `logicals_weight_three` | 2026-12-09, host `cursor`, `f589c1dfd64d9e8d05d726427038190737266e50`. 197 declarations, check ok. The new theorems each depend on exactly `[propext, Classical.choice, Quot.sound]`. |
+| `lake build` after merging main's Table 2 lower bounds | `lake build` | exit 0, `Build completed successfully` | 2026-12-09, host `cursor` (Linux x86_64), merge of `8c8b8a0` with `main` `8756df8`. Exit 0, 6579 jobs, 425s. `QWE.LP.Table2Certs` 34s, `QWE.LP.Table2` 4.2s, `QWE.Certs.Table2` 383s (the five distance checks). Pins unchanged: Lean `v4.36.0-rc2`, QECLean `47876ae4`, mathlib `527b85ab`. |
+| Kernel axiom check | `lake env lean scripts/Axioms.lean` then `python3 scripts/check_axioms.py` | every reported axiom is in `{propext, Classical.choice, Quot.sound}`, including `table2_le`, `Wopt_12_4_4`, `Wopt_12_3_4`, `Wopt_10_1_4`, `Wopt_11_1_4`, `Wopt_12_1_4`, `enumA_12_3_3`, `enumB_12_3_3`, `distance_12_3_3`, `logicals_weight_three` | 2026-12-09, host `cursor`, same tree. 198 declarations, check ok in 4s. `table2_le`, `table2_lower_bound`, `table2_none`, `W_11_4_3`, `W_12_6_3`, the five `Wopt_*` theorems and the `[[12,3,3]]` theorems each depend on exactly `[propext, Classical.choice, Quot.sound]`. |
 
 This README records pinned QECLean and mathlib revisions, and asks `lake build` to complete with no `sorry` and no `declaration uses 'sorry'` warnings. Fill the table from a fresh replay rather than copying earlier counts.
 
@@ -98,7 +98,8 @@ warnings**. A clean build is 6561 jobs.
 | `QWE/Weight3/Local.lean` | **Gap 5**: per-qubit symplectic LA (`om`, `om_ker`, `lagrangian`), `W3`, **(F) support-disjoint decomposition `W3_reduce`**, `core13`, `W3_card_le`, bridge `w3_of_code`, `distance_le_two_of_W3` | **all proved, no sorry** |
 | `QWE/Weight3.lean` | **Theorem 12**: `weight3_rate_bound` (`4k ≤ n`), `weight3_distance_le_two` (Lemma 13), `weight3_characterization` (`d = 2 ∧ 4k ≤ n`), `weight3_rate` (`k/n ≤ 1/4` in `ℚ`), `weight3_of_param`; `lemma17_arith` | **all proved, no sorry** |
 | `QWE/Examples/Code412.lean` | the paper's `[[4,1,2;3]]` code `⟨XXXI, IYYY, ZIZZ⟩` (Lemma 18) built with QECLean's decide route; distance 2 and weight-3 generators | **all proved, no sorry** |
-| `QWE/Certs/Table2.lean` | `W_opt(12,4,4)=7`, `W_opt(12,3,4)=6`, `W_opt(n,1,4)=4` for `n=10,11,12` | **proved, no `sorry`, no `native_decide`** |
+| `QWE/LP/SingleFlag.lean`, `QWE/LP/Table2Certs.lean`, `QWE/LP/Table2.lean` | Table 2 (`n = 10..12`) lower bounds: `table2_le`, `table2_none`, `W_11_4_3` | **proved, no `sorry`, no `native_decide`** |
+| `QWE/Certs/Table2.lean` | attaining codes on top of `table2_le`: `W_opt(12,4,4)=7`, `W_opt(12,3,4)=6`, `W_opt(n,1,4)=4` for `n=10,11,12` | **proved, no `sorry`, no `native_decide`** |
 | `QWE/Certs/Code1233.lean` | `[[12,3,3]]` enumerators, distance 3, 36 weight-3 logicals | **proved, no `sorry`, no `native_decide`** |
 | `.github/workflows/ci.yml` | `lake build`, kernel axiom check, separate `native_decide` report for `A32Certs` | — |
 | `scripts/Axioms.lean` | `#print axioms` checks | — |
@@ -321,19 +322,36 @@ Status of each item, hardest first:
    single-qubit `Z` per padding qubit). Each one's independence, commutation,
    exact distance and generator weight are checked by `decide +kernel`, as
    for `Code412` (about 45 s in total). No `native_decide` is used anywhere.
+7b. **Certifying Table 2 (`n = 10, 11, 12`), lower bounds.** (`LP/SingleFlag.lean`,
+   `LP/Table2Certs.lean`, `LP/Table2.lean`; generator `lp-cert/gen_table2.py`, data
+   `lp-cert/table2_data.py`.) `table2_lower_bound`: for `10 ≤ n ≤ 12`, `k ≥ 1`, `d ≥ 2`
+   and every `[[n,k,d]]` code, a finite entry `W2 n k d = some w` gives
+   `w ≤ codeWeight` (`table2_le`), and `W2 n k d = none` means no code exists
+   (`table2_none`). 207 weight-LP, 251 standard-LP and 13 `b_single` certificates
+   are exact and kernel-checked with `decide +kernel` (no `native_decide`).
+   `W2_vs_paper_n` checks `W2` against the printed table: it matches every lower
+   bound and every `∞` except the three entries the paper proves outside
+   Algorithm 1, where it is one less: `(10,3,3)` and `(12,4,3)` (paper `≥ 5` via
+   Theorem 4; here `≥ 4`) and `(12,7,2)` (paper `≥ 6` via App. K; here `≥ 5`).
+   `(11,4,3) ≥ 5` uses the proved `b_single` step (`single_flag_sound`, Lemma 8)
+   on top of `(10,4,3) ≥ 6`; `b_overlap` is not used. Five distance-4 entries
+   are exact in `QWE/Certs/Table2.lean`: the lower bound is `table2_le`
+   from `QWE/LP/Table2.lean`, and an explicit generator list attains it
+   (`W_opt(12,4,4) = 7`, `W_opt(12,3,4) = 6`, `W_opt(n,1,4) = 4` for
+   `n = 10, 11, 12`). The other Table 2 upper bounds are not formalized.
 8. **SDP extensions** (not in this paper; arXiv:2408.10323): would need a
    Lean-checkable PSD certificate format (rational `LDLᵀ`). Out of scope; csdp-ffi
    is dropped from this project.
 
-`QWE/Certs/Table2.lean` proves `W_opt(12,4,4) = 7`, `W_opt(12,3,4) = 6`, and
-`W_opt(n,1,4) = 4` for `n = 10, 11, 12`. The page
-<https://research.shunyaekam.com/papers/distance-four/> uses the same
-normalization as this repository (`q = 2^{n-k}`, `M_{ij} = kraw n i j`), so the
-linear identities are not rescaled. `QWE/Certs/Code1233.lean` checks the
-`[[12,3,3]]` generator list from the qldpc-challenge note `notes/12-3-3-s.md`:
-stabilizer enumerator `A = [1,0,0,0,9,0,32,0,171,0,288,0,11]`, normalizer
-enumerator `B` the MacWilliams transform of `A`, distance 3, and 36 weight-3
-logicals.
+`QWE/Certs/Table2.lean` builds on the Table 2 lower bounds from #4. It does not
+re-prove them: `Wopt_12_4_4`, `Wopt_12_3_4`, `Wopt_10_1_4`, `Wopt_11_1_4` and
+`Wopt_12_1_4` call `table2_le`, and the matching generator lists from
+<https://research.shunyaekam.com/papers/distance-four/> (padding the `[[10,1,4]]`
+list by a single-qubit `Z` for `n = 11, 12`) supply the upper bounds.
+`QWE/Certs/Code1233.lean` checks the `[[12,3,3]]` generator list from the
+qldpc-challenge note `notes/12-3-3-s.md`: stabilizer enumerator
+`A = [1,0,0,0,9,0,32,0,171,0,288,0,11]`, normalizer enumerator `B` the
+MacWilliams transform of `A`, distance 3, and 36 weight-3 logicals.
 
 Deferred: NP-hardness of `W(G)` (paper App. C, reduction from shortest-basis /
 MLD), the IBM Eagle architecture constraints (§VI), and the remaining `d ≥ 3`,

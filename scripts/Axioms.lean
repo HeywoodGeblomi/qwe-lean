@@ -210,18 +210,20 @@ open QWE
 #print axioms QWE.Cert.Wopt_8_3_3
 #print axioms QWE.Cert.Wopt_9_6_2
 #print axioms QWE.Cert.table1_exact
--- Distance-four optimal check weights (kernel-checked; no native_decide)
-#print axioms QWE.Cert.identity_12_4_4
-#print axioms QWE.Cert.T6_le_12_4_4
-#print axioms QWE.Cert.farkas1244
-#print axioms QWE.Cert.no_T6_ge_eight
-#print axioms QWE.Cert.codeWeight_ge_12_4_4
+-- Table 2 (n = 10, 11, 12) lower bounds
+#print axioms QWE.Cert.succ_le_codeWeight_of_checkWS
+#print axioms QWE.Cert.checks2_12
+#print axioms QWE.Cert.checkSingle_11_4_3
+#print axioms QWE.Cert.table2LP_lower_bound
+#print axioms QWE.Cert.W_11_4_3
+#print axioms QWE.Cert.table2_lower_bound
+#print axioms QWE.Cert.table2_le
+#print axioms QWE.Cert.table2_none
+#print axioms QWE.Cert.W2_vs_paper_12
+#print axioms QWE.Cert.W_12_6_3
+-- Distance-four optimal check weights (lower bounds are table2_le; these are the equalities)
 #print axioms QWE.Cert.Wopt_12_4_4
-#print axioms QWE.Cert.T5_le_eight_of_even
-#print axioms QWE.Cert.farkas1234
-#print axioms QWE.Cert.codeWeight_ge_12_3_4
 #print axioms QWE.Cert.Wopt_12_3_4
-#print axioms QWE.Cert.codeWeight_ge_4_of_d4
 #print axioms QWE.Cert.Wopt_10_1_4
 #print axioms QWE.Cert.Wopt_11_1_4
 #print axioms QWE.Cert.Wopt_12_1_4
