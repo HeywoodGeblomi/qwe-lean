@@ -356,3 +356,14 @@ open QWE
 #print axioms QWE.Cert.dist_12_10_2
 #print axioms QWE.Cert.gensWeight_12_10_2
 #print axioms QWE.Cert.Wopt_12_10_2
+-- W_opt(11,2,4) = 5: odd-generator row plus the weight-5 witness
+#print axioms QWE.Cert.exists_odd_weight_le
+#print axioms QWE.Cert.odd_mass_ge_one
+#print axioms QWE.Cert.oddGenRow_holds
+#print axioms QWE.Cert.singleOddRows_hold
+#print axioms QWE.Cert.false_of_checkWSO
+#print axioms QWE.Cert.checkOdd_11_2_4
+#print axioms QWE.Cert.W_11_2_4
+#print axioms QWE.Cert.dist_11_2_4
+#print axioms QWE.Cert.gensWeight_11_2_4
+#print axioms QWE.Cert.Wopt_11_2_4

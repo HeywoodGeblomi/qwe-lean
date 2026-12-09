@@ -57,6 +57,12 @@ REQUIRED = [
     "QWE.Cert.Wopt_12_8_2",
     "QWE.Cert.Wopt_12_9_2",
     "QWE.Cert.Wopt_12_10_2",
+    "QWE.Cert.exists_odd_weight_le",
+    "QWE.Cert.odd_mass_ge_one",
+    "QWE.Cert.false_of_checkWSO",
+    "QWE.Cert.checkOdd_11_2_4",
+    "QWE.Cert.W_11_2_4",
+    "QWE.Cert.Wopt_11_2_4",
 ]
 
 
