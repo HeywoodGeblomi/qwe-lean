@@ -19,6 +19,8 @@ public import QWE.Weight3.Local
 public import QWE.Weight3
 public import QWE.Examples.Code412
 public import QWE.Examples.Table1Codes
+public import QWE.Certs.Table2
+public import QWE.Certs.Code1233
 
 /-!
 # QWE — quantum weight enumerators on top of QECLean

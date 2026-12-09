@@ -14,10 +14,10 @@ lake env lean scripts/Axioms.lean
 ### Reproducible check
 
 | Check | Command | Expected | Recorded (date, host, commit) |
-| --- | --- | --- | --- |
-|  |  |  |  |
-|  |  |  |  |
-|  |  |  |  |
+| --- | --- | --- | --- | --- |
+| Baseline `lake build` on `main` | `lake update` (Mathlib cache via the QECLean hook) then `lake build` | exit 0, `Build completed successfully` | 2026-12-09, host `cursor` (Linux x86_64), `main` `d0b6d07365ffe38f1239f00c49a5314e8f8e7d67`. Cache: 9111 mathlib oleans downloaded during `lake update` (~51s, including the cache executable). `lake build`: exit 0, 6569 jobs, 176s. Pre-existing deprecation warnings; no errors. |
+| `lake build` with the distance-four certificates | `lake build` | exit 0, `Build completed successfully` | 2026-12-09, host `cursor`, this branch. Exit 0, 6573 jobs. A warm rebuild replayed in 3s; the first elaboration of `QWE/Certs/Table2.lean` and `QWE/Certs/Code1233.lean` is the `decide +kernel` cost (n=12 distance checks and the `2^9` stabilizer enumeration). |
+| Kernel axiom check | `lake env lean scripts/Axioms.lean` then `python3 scripts/check_axioms.py` | every reported axiom is in `{propext, Classical.choice, Quot.sound}`, including `Wopt_12_4_4`, `Wopt_12_3_4`, `Wopt_10_1_4`, `Wopt_11_1_4`, `Wopt_12_1_4`, `enumA_12_3_3`, `enumB_12_3_3`, `distance_12_3_3`, `logicals_weight_three` | 2026-12-09, host `cursor`. 197 declarations, check ok. The new theorems each depend on exactly `[propext, Classical.choice, Quot.sound]`. |
 
 This README records pinned QECLean and mathlib revisions, and asks `lake build` to complete with no `sorry` and no `declaration uses 'sorry'` warnings. Fill the table from a fresh replay rather than copying earlier counts.
 
@@ -98,6 +98,9 @@ warnings**. A clean build is 6561 jobs.
 | `QWE/Weight3/Local.lean` | **Gap 5**: per-qubit symplectic LA (`om`, `om_ker`, `lagrangian`), `W3`, **(F) support-disjoint decomposition `W3_reduce`**, `core13`, `W3_card_le`, bridge `w3_of_code`, `distance_le_two_of_W3` | **all proved, no sorry** |
 | `QWE/Weight3.lean` | **Theorem 12**: `weight3_rate_bound` (`4k ≤ n`), `weight3_distance_le_two` (Lemma 13), `weight3_characterization` (`d = 2 ∧ 4k ≤ n`), `weight3_rate` (`k/n ≤ 1/4` in `ℚ`), `weight3_of_param`; `lemma17_arith` | **all proved, no sorry** |
 | `QWE/Examples/Code412.lean` | the paper's `[[4,1,2;3]]` code `⟨XXXI, IYYY, ZIZZ⟩` (Lemma 18) built with QECLean's decide route; distance 2 and weight-3 generators | **all proved, no sorry** |
+| `QWE/Certs/Table2.lean` | `W_opt(12,4,4)=7`, `W_opt(12,3,4)=6`, `W_opt(n,1,4)=4` for `n=10,11,12` | **proved, no `sorry`, no `native_decide`** |
+| `QWE/Certs/Code1233.lean` | `[[12,3,3]]` enumerators, distance 3, 36 weight-3 logicals | **proved, no `sorry`, no `native_decide`** |
+| `.github/workflows/ci.yml` | `lake build`, kernel axiom check, separate `native_decide` report for `A32Certs` | — |
 | `scripts/Axioms.lean` | `#print axioms` checks | — |
 | `docs/LP_SDP_MAPPING.md` | constraint-by-constraint LP vs SDP map | — |
 | `docs/lemma13-pass-log.md` | development log for the Lemma 13 proof | — |
@@ -322,6 +325,16 @@ Status of each item, hardest first:
    Lean-checkable PSD certificate format (rational `LDLᵀ`). Out of scope; csdp-ffi
    is dropped from this project.
 
+`QWE/Certs/Table2.lean` proves `W_opt(12,4,4) = 7`, `W_opt(12,3,4) = 6`, and
+`W_opt(n,1,4) = 4` for `n = 10, 11, 12`. The page
+<https://research.shunyaekam.com/papers/distance-four/> uses the same
+normalization as this repository (`q = 2^{n-k}`, `M_{ij} = kraw n i j`), so the
+linear identities are not rescaled. `QWE/Certs/Code1233.lean` checks the
+`[[12,3,3]]` generator list from the qldpc-challenge note `notes/12-3-3-s.md`:
+stabilizer enumerator `A = [1,0,0,0,9,0,32,0,171,0,288,0,11]`, normalizer
+enumerator `B` the MacWilliams transform of `A`, distance 3, and 36 weight-3
+logicals.
+
 Deferred: NP-hardness of `W(G)` (paper App. C, reduction from shortest-basis /
-MLD), the IBM Eagle architecture constraints (§VI), and the `d ≥ 3`, `d ≥ 4` and
-CSS weight bounds (Thms 22, 23, 25).
+MLD), the IBM Eagle architecture constraints (§VI), and the remaining `d ≥ 3`,
+`d ≥ 4` and CSS weight bounds (Thms 22, 23, 25) beyond the certificates above.

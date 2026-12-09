@@ -210,3 +210,25 @@ open QWE
 #print axioms QWE.Cert.Wopt_8_3_3
 #print axioms QWE.Cert.Wopt_9_6_2
 #print axioms QWE.Cert.table1_exact
+-- Distance-four optimal check weights (kernel-checked; no native_decide)
+#print axioms QWE.Cert.identity_12_4_4
+#print axioms QWE.Cert.T6_le_12_4_4
+#print axioms QWE.Cert.farkas1244
+#print axioms QWE.Cert.no_T6_ge_eight
+#print axioms QWE.Cert.codeWeight_ge_12_4_4
+#print axioms QWE.Cert.Wopt_12_4_4
+#print axioms QWE.Cert.T5_le_eight_of_even
+#print axioms QWE.Cert.farkas1234
+#print axioms QWE.Cert.codeWeight_ge_12_3_4
+#print axioms QWE.Cert.Wopt_12_3_4
+#print axioms QWE.Cert.codeWeight_ge_4_of_d4
+#print axioms QWE.Cert.Wopt_10_1_4
+#print axioms QWE.Cert.Wopt_11_1_4
+#print axioms QWE.Cert.Wopt_12_1_4
+-- [[12,3,3]] enumerator (kernel-checked; no native_decide)
+#print axioms QWE.Code1233.countWt_eq_enumA
+#print axioms QWE.Code1233.enumA_12_3_3
+#print axioms QWE.Code1233.enumB_12_3_3
+#print axioms QWE.Code1233.distance_12_3_3
+#print axioms QWE.Code1233.logicals_weight_three
+#print axioms QWE.Code1233.gens_weight
