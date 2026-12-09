@@ -88,6 +88,11 @@ REQUIRED = [
     "QWE.Cert.no_51_1153",
     "QWE.Cert.W_11_5_3",
     "QWE.Cert.Wopt_11_5_3",
+    "QWE.thm22_weight",
+    "QWE.Cert.W_10_3_3",
+    "QWE.Cert.Wopt_10_3_3",
+    "QWE.Cert.W_12_4_3",
+    "QWE.Cert.Wopt_12_4_3",
 ]
 
 

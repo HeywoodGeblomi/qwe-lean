@@ -410,3 +410,13 @@ open QWE
 #print axioms QWE.Cert.dist_11_5_3
 #print axioms QWE.Cert.gensWeight_11_5_3
 #print axioms QWE.Cert.Wopt_11_5_3
+-- Theorem 22: W_opt(10,3,3) = 5 and W_opt(12,4,3) = 5
+#print axioms QWE.thm22_weight
+#print axioms QWE.Cert.W_10_3_3
+#print axioms QWE.Cert.dist_10_3_3
+#print axioms QWE.Cert.gensWeight_10_3_3
+#print axioms QWE.Cert.Wopt_10_3_3
+#print axioms QWE.Cert.W_12_4_3
+#print axioms QWE.Cert.dist_12_4_3
+#print axioms QWE.Cert.gensWeight_12_4_3
+#print axioms QWE.Cert.Wopt_12_4_3
