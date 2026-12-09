@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    name: lake build and axiom check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Mathlib cache, then `lake build` of the default target `QWE`
+      # (kernel-checked core, Table 1, Table 2, and the [[12,3,3]] enumerator).
+      - name: build QWE
+        uses: leanprover/lean-action@v1
+
+      - name: kernel axiom check
+        run: |
+          set -euo pipefail
+          lake env lean scripts/Axioms.lean | tee axioms-core.txt
+          python3 scripts/check_axioms.py axioms-core.txt
+
+      # A32Certs / QWE.Pruning.A32Results use native_decide. They are built and
+      # reported, and are not part of the kernel-checked axiom budget above.
+      - name: native_decide A32 certificates
+        run: |
+          set -euo pipefail
+          lake build QWE.Pruning.A32Results
+          echo "A32 exchange certificates are native_decide-trusted, not kernel-checked."
+          lake env lean scripts/AxiomsA32.lean | tee axioms-a32.txt
+          grep -q native_decide axioms-a32.txt

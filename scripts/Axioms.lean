@@ -221,3 +221,16 @@ open QWE
 #print axioms QWE.Cert.table2_none
 #print axioms QWE.Cert.W2_vs_paper_12
 #print axioms QWE.Cert.W_12_6_3
+-- Distance-four optimal check weights (lower bounds are table2_le; these are the equalities)
+#print axioms QWE.Cert.Wopt_12_4_4
+#print axioms QWE.Cert.Wopt_12_3_4
+#print axioms QWE.Cert.Wopt_10_1_4
+#print axioms QWE.Cert.Wopt_11_1_4
+#print axioms QWE.Cert.Wopt_12_1_4
+-- [[12,3,3]] enumerator (kernel-checked; no native_decide)
+#print axioms QWE.Code1233.countWt_eq_enumA
+#print axioms QWE.Code1233.enumA_12_3_3
+#print axioms QWE.Code1233.enumB_12_3_3
+#print axioms QWE.Code1233.distance_12_3_3
+#print axioms QWE.Code1233.logicals_weight_three
+#print axioms QWE.Code1233.gens_weight
