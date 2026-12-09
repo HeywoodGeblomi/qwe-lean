@@ -65,6 +65,14 @@ REQUIRED = [
     "QWE.Cert.Wopt_11_2_4",
     "QWE.Cert.W_12_7_2",
     "QWE.Cert.Wopt_12_7_2",
+    "QWE.Concat.countWt_concat_subst",
+    "QWE.Code4919.steane_equalCoset",
+    "QWE.Code4919.enumA_49_1_9",
+    "QWE.Code4919.sum_enumA_49",
+    "QWE.Code4919.enumB_49_1_9",
+    "QWE.Code4919.sum_enumB_49",
+    "QWE.Code4919.distance_49_1_9",
+    "QWE.Code4919.logicals_weight_nine",
 ]
 
 
