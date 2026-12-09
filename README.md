@@ -339,11 +339,17 @@ Status of each item, hardest first:
    are exact and kernel-checked with `decide +kernel` (no `native_decide`).
    `W2_vs_paper_n` checks `W2` against the printed table: it matches every lower
    bound and every `∞` except the three entries the paper proves outside
-   Algorithm 1, where it is one less: `(10,3,3)` and `(12,4,3)` (paper `≥ 5` via
-   Theorem 4; here `≥ 4`) and `(12,7,2)` (paper `≥ 6` via App. K; the LP bound
-   here is `≥ 5`, and `Wopt_12_7_2` in `QWE/Certs/CountK.lean` closes the equality).
+   Algorithm 1, where the LP is one less: `(10,3,3)` and `(12,4,3)` (LP `≥ 4`;
+   Theorem 22 closes `W_opt = 5`) and `(12,7,2)` (paper `≥ 6` via App. K; the LP
+   bound here is `≥ 5`, and `Wopt_12_7_2` in `QWE/Certs/CountK.lean` closes the equality).
    `(11,4,3) ≥ 5` uses the proved `b_single` step (`single_flag_sound`, Lemma 8)
-   on top of `(10,4,3) ≥ 6`; `b_overlap` is not used. Five distance-4 entries
+   on top of `(10,4,3) ≥ 6`; `b_overlap` is not used.
+   `W_opt(10,3,3) = 5` and `W_opt(12,4,3) = 5` are the non-strict half of
+   Theorem 22 (`QWE/Certs/Thm22.lean`): for `d ≥ 3` and `w ≥ 4`, a code of
+   check weight at most `w` satisfies `12n ≤ (4w+1)(n-k)`. Both parameters
+   make the count negative already at `w = 4`, so the equality-case
+   anticommutation parity is not required. The matching upper bounds are the
+   weight-5 witnesses in `QWE/Certs/WoptThm22.lean`. Five distance-4 entries
    are exact in `QWE/Certs/Table2.lean`: the lower bound is `table2_le`
    from `QWE/LP/Table2.lean`, and an explicit generator list attains it
    (`W_opt(12,4,4) = 7`, `W_opt(12,3,4) = 6`, `W_opt(n,1,4) = 4` for
@@ -359,8 +365,10 @@ Status of each item, hardest first:
    with `b_single`, refutes all 17 admissible points at `w = 4`; the weight-5
    witness supplies the matching upper bound. The entries whose Lean lower
    bound is still strictly below the best known weight — `(10,2,4)`,
-   `(10,3,3)`, `(11,3,3)`, `(11,5,3)`, `(12,2,4)`, `(12,4,3)` —
-   are not closed here. `W_opt(12,7,2) = 6` is Proposition 29 (Appendix K):
+   `(11,3,3)`, `(11,5,3)`, `(12,2,4)` —
+   are not closed here. `(10,2,4)` and `(12,2,4)` are the Danielsen–Parker
+   cases: Theorem 4 only gives weight at least 4. `(11,3,3) ≥ 5` is not a
+   consequence of Theorem 22, since `132 ≤ 136` at weight 4. `W_opt(12,7,2) = 6` is Proposition 29 (Appendix K):
    `QWE/Certs/CountK.lean`, using `W_opt(11,7,2) = 6` to rule out a weight-1
    factor and then an incidence-parity count on a weight-`≤ 5` basis.
 8. **SDP extensions** (not in this paper; arXiv:2408.10323): would need a
