@@ -23,6 +23,7 @@ lake env lean scripts/Axioms.lean
 | `W_opt(11,2,4) = 5` | `lake build QWE.LP.OddRow QWE.LP.Odd1124 QWE.Certs.Wopt1124` | exit 0 | 2026-12-09, host `cursor`. `OddRow` 1.2s, `Odd1124` 1.9s (17 Farkas certificates), `Wopt1124` 55s (distance 4). Axiom check afterwards: 328 declarations, only `{propext, Classical.choice, Quot.sound}`, 3s. Pins unchanged. |
 | `W_opt(12,7,2) = 6` | `lake build QWE.Certs.CountK` | exit 0 | 2026-12-09, host `cursor`. Fresh `CountK` 4s once `Table2Upper11` is built (distance 2). Axiom check afterwards: 333 declarations, only `{propext, Classical.choice, Quot.sound}`, 2s. Pins unchanged. |
 | Concatenated Steane `[[49,1,9]]` enumerators | `lake build QWE.Certs.Code4919` then `lake build` | exit 0 | 2026-12-09, host `cursor`, sources `3c6eb198d004f35862984dcc7a14809fe24488cb`. `Code4919` 75s (`decide +kernel`: rank certificate, equal-coset substitution, MacWilliams). Following `lake build`: exit 0, 6609 jobs, 3s with those oleans present. Axiom check: 343 declarations, only `{propext, Classical.choice, Quot.sound}`, 4s. Pins unchanged: Lean `v4.36.0-rc2`, QECLean `47876ae4`, mathlib `527b85ab`. |
+| Merge of the A32 kernel certificates with the `[[49,1,9]]` enumerators | `lake build QWE`, then `lake build QWE.Pruning.A32Results`, then `lake env lean scripts/Axioms.lean` and `python3 scripts/check_axioms.py` | exit 0; axioms in `{propext, Classical.choice, Quot.sound}` | 2026-12-09, host `cursor`. `lake build QWE`: exit 0, 6609 jobs, 3s (oleans present). `A32Results`: exit 0, 2012 jobs, 413s. Axiom check: 359 declarations, 13s. Pins unchanged: Lean `v4.36.0-rc2`, QECLean `47876ae4`, mathlib `527b85ab`. |
 
 This README records pinned QECLean and mathlib revisions, and asks `lake build` to complete with no `sorry` and no `declaration uses 'sorry'` warnings. Fill the table from a fresh replay rather than copying earlier counts.
 
@@ -112,7 +113,8 @@ warnings**. A clean build is 6561 jobs.
 | `QWE/Certs/Code1233.lean` | `[[12,3,3]]` enumerators, distance 3, 36 weight-3 logicals | **proved, no `sorry`, no `native_decide`** |
 | `QWE/Enumerator/Concat.lean` | equal-coset substitution for concatenated stabilizer enumerators (`countWt_concat_subst`) | **proved, no `sorry`, no `native_decide`** |
 | `QWE/Certs/Code4919.lean` | concatenated Steane `[[49,1,9]]`: enumerators `A` and `B`, distance 9, 7203 weight-9 logicals | **proved, no `sorry`, no `native_decide`** |
-| `.github/workflows/ci.yml` | `lake build`, kernel axiom check, separate `native_decide` report for `A32Certs` | — |
+| `QWE/Pruning/A32.lean`, `A32Code.lean`, `A32Results.lean`, `A32Kernel/` | A(32,12,15) pruning rule, and kernel certificates that the seven 646-word lists are codes (`decide +kernel`, one row at a time) | **code property proved, no `sorry`, no `native_decide`. Maximality and radius-4 exchanges are not kernel-checked** |
+| `.github/workflows/ci.yml` | `lake build`, kernel axiom check (A32 code theorems and the concatenated Steane enumerators), `native_decide` A32 report (expects zero uses) | — |
 | `scripts/Axioms.lean` | `#print axioms` checks | — |
 | `docs/LP_SDP_MAPPING.md` | constraint-by-constraint LP vs SDP map | — |
 | `docs/lemma13-pass-log.md` | development log for the Lemma 13 proof | — |

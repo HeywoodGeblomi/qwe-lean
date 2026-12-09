@@ -28,9 +28,10 @@ Here "conflict" is `|a ∩ b| ≥ 10`, which for weight-15 words is exactly
 "Hamming distance < 12" (`dist_ge_twelve_iff`).
 
 What is proved here: the conflict test, the pruning rule, the pool-completeness
-consequence and maximality = "no improving 0-exchange". What is NOT proved here: that
-`scan.c`/`exch.c` implement this correctly, the connectivity reduction in `exch.c`'s
-DFS, and its max-independent-set branch and bound.
+consequence and maximality = "no improving 0-exchange". The seven 646-word lists are
+proved to be codes in `A32Results` by `decide +kernel`. What is NOT proved here, and
+not kernel-checked for those lists: maximality, and the absence of an improving
+exchange. The executable scan behind `check` is not replayed by the kernel.
 -/
 
 @[expose] public section

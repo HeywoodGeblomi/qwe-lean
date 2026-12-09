@@ -73,6 +73,16 @@ REQUIRED = [
     "QWE.Code4919.sum_enumB_49",
     "QWE.Code4919.distance_49_1_9",
     "QWE.Code4919.logicals_weight_nine",
+    "QWE.Pruning.A32Results.certified_of_check",
+    "QWE.Pruning.A32Code.isCode_card_of_rows",
+    "QWE.Pruning.A32Results.best646_isCode",
+    "QWE.Pruning.A32Results.best646_card",
+    "QWE.Pruning.A32Results.ktl5k3_7_isCode",
+    "QWE.Pruning.A32Results.r2l5k3_9_isCode",
+    "QWE.Pruning.A32Results.r2l5k3_10_isCode",
+    "QWE.Pruning.A32Results.r2l5k3_11_isCode",
+    "QWE.Pruning.A32Results.te646a_isCode",
+    "QWE.Pruning.A32Results.te646b_isCode",
 ]
 
 
