@@ -8,7 +8,8 @@ run the compiled checker on the data.
 | Piece | Status |
 |---|---|
 | `QWE.Pruning.A32Sound.check_sound` (and `check_maximal`, `check_sound_le`, `check_card`) | **Kernel-checked**, zero `sorry`, axioms `propext`, `Classical.choice`, `Quot.sound` only. |
-| Each instance `check <code> r = true` (`A32Certs/*.lean`) and the `a32check` runs | **Not kernel-checked.** Proved by `native_decide`: trusts the Lean compiler, C toolchain, precompiled `A32Cert.Check` library and the Lean runtime (incl. `Task` threads). Level 1 in the terms of arXiv:2612.06857. The instance theorems depend on a generated `…native_decide.ax_1_1` axiom. |
+| Each list is an `A(32,12,15)` code of size 646 (`QWE.Pruning.A32Results.*_isCode`, `*_card`, via `A32Kernel`) | **Kernel-checked** with `decide +kernel`, one pair-row at a time. No `native_decide`. |
+| Each instance `check <code> r = true` (`A32Certs/*.lean`) and the `a32check` runs | **Not kernel-checked.** Proved by `native_decide`: trusts the Lean compiler, C toolchain, precompiled `A32Cert.Check` library and the Lean runtime (incl. `Task` threads). Level 1 in the terms of arXiv:2612.06857. These modules are not imported by the kernel chain. Maximality and the radius-4 exchange are not re-proved in the kernel; see `QWE/Pruning/A32Results.lean`. |
 | Code data (`A32Cert/Data.lean`) | Trusted to equal the published files (path + sha256 in each docstring). |
 
 The runs must never be described as "kernel-verified". Nothing here says anything about 647.

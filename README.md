@@ -109,7 +109,8 @@ warnings**. A clean build is 6561 jobs.
 | `QWE/Certs/Wopt1124.lean` | weight-5 `[[11,2,4]]` witness; `W_opt(11,2,4) = 5` | **proved, no `sorry`, no `native_decide`** |
 | `QWE/Certs/CountK.lean` | Appendix K: `W_opt(12,7,2) = 6` | **proved, no `sorry`, no `native_decide`** |
 | `QWE/Certs/Code1233.lean` | `[[12,3,3]]` enumerators, distance 3, 36 weight-3 logicals | **proved, no `sorry`, no `native_decide`** |
-| `.github/workflows/ci.yml` | `lake build`, kernel axiom check, separate `native_decide` report for `A32Certs` | — |
+| `QWE/Pruning/A32.lean`, `A32Code.lean`, `A32Results.lean`, `A32Kernel/` | A(32,12,15) pruning rule, and kernel certificates that the seven 646-word lists are codes (`decide +kernel`, one row at a time) | **code property proved, no `sorry`, no `native_decide`. Maximality and radius-4 exchanges are not kernel-checked** |
+| `.github/workflows/ci.yml` | `lake build`, kernel axiom check (includes the A32 code theorems), `native_decide` A32 report (expects zero uses) | — |
 | `scripts/Axioms.lean` | `#print axioms` checks | — |
 | `docs/LP_SDP_MAPPING.md` | constraint-by-constraint LP vs SDP map | — |
 | `docs/lemma13-pass-log.md` | development log for the Lemma 13 proof | — |
