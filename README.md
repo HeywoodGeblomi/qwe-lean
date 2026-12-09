@@ -21,6 +21,7 @@ lake env lean scripts/Axioms.lean
 | Table 2 upper bounds | `lake build QWE.Certs.Table2Upper10`, then `Table2Upper11`, then `Table2Upper12` (the later files import the earlier ones, so a distance-5 check is never elaborated next to another), then `lake build` | exit 0 | 2026-12-09, host `cursor` (Linux x86_64), Lean sources `8c7964bd930e53b98aa4aadcb176af6236172956`. `Table2Upper10` 32s, `Table2Upper11` 70s, `Table2Upper12` 157s. Following `lake build` of the workspace (new modules already built): exit 0, 6585 jobs, 362s, of which the pre-existing `QWE.Certs.Table2` distance checks were 359s and the root `QWE` module 1s. Pins unchanged: Lean `v4.36.0-rc2`, QECLean `47876ae4`, mathlib `527b85ab`. |
 | Axiom check of the upper bounds | `lake env lean scripts/Axioms.lean` then `python3 scripts/check_axioms.py` | every reported axiom is in `{propext, Classical.choice, Quot.sound}`, including the 38 new `Wopt_*` theorems | 2026-12-09, host `cursor`, same sources. 318 declarations, check ok in 8s. |
 | `W_opt(11,2,4) = 5` | `lake build QWE.LP.OddRow QWE.LP.Odd1124 QWE.Certs.Wopt1124` | exit 0 | 2026-12-09, host `cursor`. `OddRow` 1.2s, `Odd1124` 1.9s (17 Farkas certificates), `Wopt1124` 55s (distance 4). Axiom check afterwards: 328 declarations, only `{propext, Classical.choice, Quot.sound}`, 3s. Pins unchanged. |
+| `W_opt(12,7,2) = 6` | `lake build QWE.Certs.CountK` | exit 0 | 2026-12-09, host `cursor`. Fresh `CountK` 4s once `Table2Upper11` is built (distance 2). Axiom check afterwards: 333 declarations, only `{propext, Classical.choice, Quot.sound}`, 2s. Pins unchanged. |
 
 This README records pinned QECLean and mathlib revisions, and asks `lake build` to complete with no `sorry` and no `declaration uses 'sorry'` warnings. Fill the table from a fresh replay rather than copying earlier counts.
 
@@ -106,6 +107,7 @@ warnings**. A clean build is 6561 jobs.
 | `QWE/Certs/Table2.lean` | attaining codes on top of `table2_le`: `W_opt(12,4,4)=7`, `W_opt(12,3,4)=6`, `W_opt(n,1,4)=4` for `n=10,11,12` | **proved, no `sorry`, no `native_decide`** |
 | `QWE/Certs/Table2Upper10.lean`, `QWE/Certs/Table2Upper11.lean`, `QWE/Certs/Table2Upper12.lean` | further Table 2 equalities `W_opt(n,k,d)=w` where `table2_le` already meets a witness of weight `w` (38 entries; `W_opt(12,3,3)=4` reuses `Code1233`) | **proved, no `sorry`, no `native_decide`** |
 | `QWE/Certs/Wopt1124.lean` | weight-5 `[[11,2,4]]` witness; `W_opt(11,2,4) = 5` | **proved, no `sorry`, no `native_decide`** |
+| `QWE/Certs/CountK.lean` | Appendix K: `W_opt(12,7,2) = 6` | **proved, no `sorry`, no `native_decide`** |
 | `QWE/Certs/Code1233.lean` | `[[12,3,3]]` enumerators, distance 3, 36 weight-3 logicals | **proved, no `sorry`, no `native_decide`** |
 | `.github/workflows/ci.yml` | `lake build`, kernel axiom check, separate `native_decide` report for `A32Certs` | — |
 | `scripts/Axioms.lean` | `#print axioms` checks | — |
@@ -338,7 +340,8 @@ Status of each item, hardest first:
    `W2_vs_paper_n` checks `W2` against the printed table: it matches every lower
    bound and every `∞` except the three entries the paper proves outside
    Algorithm 1, where it is one less: `(10,3,3)` and `(12,4,3)` (paper `≥ 5` via
-   Theorem 4; here `≥ 4`) and `(12,7,2)` (paper `≥ 6` via App. K; here `≥ 5`).
+   Theorem 4; here `≥ 4`) and `(12,7,2)` (paper `≥ 6` via App. K; the LP bound
+   here is `≥ 5`, and `Wopt_12_7_2` in `QWE/Certs/CountK.lean` closes the equality).
    `(11,4,3) ≥ 5` uses the proved `b_single` step (`single_flag_sound`, Lemma 8)
    on top of `(10,4,3) ≥ 6`; `b_overlap` is not used. Five distance-4 entries
    are exact in `QWE/Certs/Table2.lean`: the lower bound is `table2_le`
@@ -356,8 +359,10 @@ Status of each item, hardest first:
    with `b_single`, refutes all 17 admissible points at `w = 4`; the weight-5
    witness supplies the matching upper bound. The entries whose Lean lower
    bound is still strictly below the best known weight — `(10,2,4)`,
-   `(10,3,3)`, `(11,3,3)`, `(11,5,3)`, `(12,2,4)`, `(12,4,3)`, `(12,7,2)` —
-   are not closed here.
+   `(10,3,3)`, `(11,3,3)`, `(11,5,3)`, `(12,2,4)`, `(12,4,3)` —
+   are not closed here. `W_opt(12,7,2) = 6` is Proposition 29 (Appendix K):
+   `QWE/Certs/CountK.lean`, using `W_opt(11,7,2) = 6` to rule out a weight-1
+   factor and then an incidence-parity count on a weight-`≤ 5` basis.
 8. **SDP extensions** (not in this paper; arXiv:2408.10323): would need a
    Lean-checkable PSD certificate format (rational `LDLᵀ`). Out of scope; csdp-ffi
    is dropped from this project.
