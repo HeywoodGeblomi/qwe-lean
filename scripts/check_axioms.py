@@ -96,6 +96,12 @@ REQUIRED = [
     "QWE.Cert.dist_11_3_3",
     "QWE.Cert.gensWeight_11_3_3",
     "QWE.Cert.codeWeight_11_3_3_le",
+    "QWE.Cert.forced_low",
+    "QWE.Cert.forced_tail",
+    "QWE.Cert.dist_10_2_4",
+    "QWE.Cert.codeWeight_10_2_4_le",
+    "QWE.Cert.dist_12_2_4",
+    "QWE.Cert.codeWeight_12_2_4_le",
 ]
 
 

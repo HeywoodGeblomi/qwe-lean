@@ -424,3 +424,14 @@ open QWE
 #print axioms QWE.Cert.dist_11_3_3
 #print axioms QWE.Cert.gensWeight_11_3_3
 #print axioms QWE.Cert.codeWeight_11_3_3_le
+-- (10,2,4): enumerator pin for a hypothetical weight-5 code, and a weight-6 witness.
+-- Not IsWopt: the five shadow words' dimension contradiction is not finished.
+#print axioms QWE.Cert.forced_low
+#print axioms QWE.Cert.forced_tail
+#print axioms QWE.Cert.dist_10_2_4
+#print axioms QWE.Cert.gensWeight_10_2_4
+#print axioms QWE.Cert.codeWeight_10_2_4_le
+-- (12,2,4): weight-5 witness only. Not IsWopt.
+#print axioms QWE.Cert.dist_12_2_4
+#print axioms QWE.Cert.gensWeight_12_2_4
+#print axioms QWE.Cert.codeWeight_12_2_4_le
