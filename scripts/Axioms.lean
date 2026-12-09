@@ -420,3 +420,7 @@ open QWE
 #print axioms QWE.Cert.dist_12_4_3
 #print axioms QWE.Cert.gensWeight_12_4_3
 #print axioms QWE.Cert.Wopt_12_4_3
+-- Upper bound only: W_opt(11,3,3) ≤ 5. The matching lower bound is still open.
+#print axioms QWE.Cert.dist_11_3_3
+#print axioms QWE.Cert.gensWeight_11_3_3
+#print axioms QWE.Cert.codeWeight_11_3_3_le
