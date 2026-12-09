@@ -276,6 +276,10 @@ open QWE
 #print axioms QWE.Cert.gensWeight_11_1_3
 #print axioms QWE.Cert.Wopt_11_1_3
 #print axioms QWE.Cert.dist_11_1_5
+#print axioms QWE.Cert.countsOk_11_1_5_true
+#print axioms QWE.Cert.enumA_11_1_5
+#print axioms QWE.Cert.macOk_11_1_5_true
+#print axioms QWE.Cert.enumB_11_1_5
 #print axioms QWE.Cert.gensWeight_11_1_5
 #print axioms QWE.Cert.Wopt_11_1_5
 #print axioms QWE.Cert.dist_11_2_2
@@ -312,6 +316,10 @@ open QWE
 #print axioms QWE.Cert.gensWeight_12_1_3
 #print axioms QWE.Cert.Wopt_12_1_3
 #print axioms QWE.Cert.dist_12_1_5
+#print axioms QWE.Cert.countsOk_12_1_5_true
+#print axioms QWE.Cert.enumA_12_1_5
+#print axioms QWE.Cert.macOk_12_1_5_true
+#print axioms QWE.Cert.enumB_12_1_5
 #print axioms QWE.Cert.gensWeight_12_1_5
 #print axioms QWE.Cert.Wopt_12_1_5
 #print axioms QWE.Cert.dist_12_2_2

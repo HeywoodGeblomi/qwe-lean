@@ -3,6 +3,8 @@ module
 public import QWE.LP.Table2
 public import QWE.Examples.Table1Codes
 public import QWE.Certs.Code1233
+-- After `Table2Upper11`, so the two distance-5 checks are not elaborated together.
+public import QWE.Certs.Table2Upper11
 
 set_option maxHeartbeats 1000000000
 set_option maxRecDepth 100000
@@ -127,8 +129,86 @@ def pres_12_1_5 : StabilizerCode.Presentation 12 1 where
   generators_independent := by decide +kernel
   generators_commute := by decide +kernel
 
-theorem dist_12_1_5 : HasCodeDistance pres_12_1_5.toCode 5 :=
-  pres_12_1_5.hasCodeDistance_of_decide σ[ZYYZIIXIIIII] (by decide +kernel) (by decide +kernel)
+/- Same enumerator route as `(11,1,5)`: `2^11` subset sums, then MacWilliams.
+`A_1 = B_1 = 1` (a weight-1 stabilizer), and `B_5 = A_5 + 198`. -/
+
+def Aexp_12_1_5 : Fin 13 → ℕ
+  | 0 => 1
+  | 1 => 1
+  | 6 => 198
+  | 7 => 198
+  | 8 => 495
+  | 9 => 495
+  | 10 => 330
+  | 11 => 330
+  | _ => 0
+
+def Bexp_12_1_5 : Fin 13 → ℕ
+  | 0 => 1
+  | 1 => 1
+  | 5 => 198
+  | 6 => 396
+  | 7 => 1188
+  | 8 => 1485
+  | 9 => 2145
+  | 10 => 1980
+  | 11 => 564
+  | 12 => 234
+  | _ => 0
+
+def countsOk_12_1_5 : Bool :=
+  (List.finRange 13).all fun j =>
+    Code1233.countWt (pres_12_1_5.generatorsList.map sv) j.1 == Aexp_12_1_5 j
+
+theorem countsOk_12_1_5_true : countsOk_12_1_5 = true := by
+  decide +kernel
+
+theorem enumA_12_1_5 (j : Fin 13) :
+    enumA pres_12_1_5.toCode.toStabilizerGroup j = Aexp_12_1_5 j := by
+  rw [← Code1233.countWt_eq_enumA]
+  have h := List.all_eq_true.mp countsOk_12_1_5_true j (List.mem_finRange j)
+  simpa [countsOk_12_1_5, beq_iff_eq] using h
+
+def macOk_12_1_5 : Bool :=
+  (List.finRange 13).all fun i =>
+    decide (∑ j : Fin 13, kraw 12 i.1 j.1 * (Aexp_12_1_5 j : ℤ) =
+      (Bexp_12_1_5 i : ℤ) * 2048)
+
+theorem macOk_12_1_5_true : macOk_12_1_5 = true := by
+  decide +kernel
+
+theorem enumB_12_1_5 (i : Fin 13) :
+    enumB pres_12_1_5.toCode.toStabilizerGroup i = Bexp_12_1_5 i := by
+  have hZ := enumB_mul_card pres_12_1_5.toCode.toStabilizerGroup i
+  rw [card_stabFinset_code] at hZ
+  have hsum :
+      ∑ j ∈ Finset.range 13,
+          kraw 12 (i : ℕ) j * (enumA pres_12_1_5.toCode.toStabilizerGroup j : ℤ) =
+        ∑ j : Fin 13, kraw 12 i.1 j.1 * (Aexp_12_1_5 j : ℤ) := by
+    rw [← Fin.sum_univ_eq_sum_range
+      (fun j => kraw 12 (i : ℕ) j * (enumA pres_12_1_5.toCode.toStabilizerGroup j : ℤ))]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    rw [enumA_12_1_5]
+  rw [hsum] at hZ
+  have hpred := List.all_eq_true.mp macOk_12_1_5_true i (List.mem_finRange i)
+  simp only [decide_eq_true_eq] at hpred
+  have : (enumB pres_12_1_5.toCode.toStabilizerGroup i : ℤ) * 2048 =
+      (Bexp_12_1_5 i : ℤ) * 2048 := by
+    simpa [show 12 - 1 = 11 by decide, show (2 : ℤ) ^ 11 = 2048 by norm_num] using
+      hZ.trans hpred
+  exact Nat.cast_inj.mp (Int.eq_of_mul_eq_mul_right (by norm_num) this)
+
+theorem dist_12_1_5 : HasCodeDistance pres_12_1_5.toCode 5 := by
+  rw [hasCodeDistance_iff_enumerators]
+  refine ⟨by decide, ?_, ?_⟩
+  · intro j hj
+    have hA := enumA_12_1_5 ⟨j, by omega⟩
+    have hB := enumB_12_1_5 ⟨j, by omega⟩
+    interval_cases j <;> simp [Aexp_12_1_5, Bexp_12_1_5] at hA hB <;> omega
+  · have hA := enumA_12_1_5 5
+    have hB := enumB_12_1_5 5
+    simp [Aexp_12_1_5, Bexp_12_1_5] at hA hB
+    omega
 
 noncomputable def code_12_1_5 : StabilizerCodeWithDistance 12 1 5 where
   toStabilizerCode := pres_12_1_5.toCode
