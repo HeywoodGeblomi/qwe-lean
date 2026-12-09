@@ -100,6 +100,9 @@ REQUIRED = [
     "QWE.Cert.forced_tail",
     "QWE.Cert.dist_10_2_4",
     "QWE.Cert.codeWeight_10_2_4_le",
+    "QWE.Cert.no_cap5",
+    "QWE.Cert.W_10_2_4",
+    "QWE.Cert.Wopt_10_2_4",
     "QWE.Cert.dist_12_2_4",
     "QWE.Cert.codeWeight_12_2_4_le",
 ]

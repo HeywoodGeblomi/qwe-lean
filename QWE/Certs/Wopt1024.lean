@@ -11,7 +11,7 @@ set_option maxHeartbeats 1000000000
 set_option maxRecDepth 100000
 
 /-!
-# Toward `W_opt(10,2,4) = 6`
+# Enumerator pin for `W_opt(10,2,4)`
 
 `table2_le` gives weight at least 5, and `code_10_2_4` is a weight-6 code, so
 the only open case is weight exactly 5. `forced_low` and `forced_tail` show
@@ -19,9 +19,9 @@ that any such code has enumerator
 
 `A = (1,0,0,0,0,8,50,80,55,40,22)`
 
-and exactly five weight-2 Paulis in the shadow coset. The dimension
-contradiction from those five disjoint supports is not finished in this file,
-so `IsWopt 10 2 4 6` is not stated.
+and exactly five weight-2 Paulis in the shadow coset. The disjoint-support
+dimension contradiction, and `IsWopt 10 2 4 6`, are `W_10_2_4` and
+`Wopt_10_2_4` in `QWE.Certs.Wopt1024Geom`.
 -/
 
 @[expose] public section
