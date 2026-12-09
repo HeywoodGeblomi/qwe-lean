@@ -374,6 +374,17 @@ open QWE
 #print axioms QWE.Cert.dist_12_7_2
 #print axioms QWE.Cert.gensWeight_12_7_2
 #print axioms QWE.Cert.Wopt_12_7_2
+-- [[49,1,9]] concatenated Steane enumerators
+#print axioms QWE.Concat.countWt_concat_subst
+#print axioms QWE.Code4919.steane_equalCoset
+#print axioms QWE.Code4919.gens_map_rowsCat
+#print axioms QWE.Code4919.substLen_eq_A49
+#print axioms QWE.Code4919.enumA_49_1_9
+#print axioms QWE.Code4919.sum_enumA_49
+#print axioms QWE.Code4919.enumB_49_1_9
+#print axioms QWE.Code4919.sum_enumB_49
+#print axioms QWE.Code4919.distance_49_1_9
+#print axioms QWE.Code4919.logicals_weight_nine
 -- A(32,12,15) codes (kernel-checked row certificates; no native_decide)
 #print axioms QWE.Pruning.A32Results.certified_of_check
 #print axioms QWE.Pruning.A32Code.isCode_card_of_rows
