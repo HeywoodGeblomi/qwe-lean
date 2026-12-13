@@ -1,0 +1,35 @@
+name: A32Certs axiom gate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  a32certs-axiom-gate:
+    name: A32Certs #print axioms gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Installs the pinned toolchain (lean-toolchain) and builds the default
+      # target QWE with the Mathlib cache.
+      - name: toolchain and Mathlib cache
+        uses: leanprover/lean-action@v1
+
+      # A32Certs is not in the default target. Lake precompiles A32Cert.Check
+      # so the native_decide evaluations run as compiled code.
+      - name: build A32Certs
+        run: lake build A32Certs
+
+      - name: print axioms of every A32Certs theorem
+        run: |
+          set -uo pipefail
+          lake env lean scripts/AxiomGateA32Certs.lean > axioms-a32certs.txt 2>&1
+          echo "lean exit code: $?" >> axioms-a32certs.status
+          cat axioms-a32certs.txt
+
+      - name: closed-allowlist check
+        run: |
+          set -euo pipefail
+          python3 scripts/check_a32certs_axioms.py axioms-a32certs.txt "$(sed 's/.*: //' axioms-a32certs.status)"
