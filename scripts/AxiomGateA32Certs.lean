@@ -6,6 +6,7 @@ import A32Certs.r2l5k3_11
 import A32Certs.te646a
 import A32Certs.te646b
 import A32Certs.Negative
+import A32Certs.KernelCore
 
 /-!
 Axiom gate for the `A32Certs` library (Step 1).
@@ -33,3 +34,13 @@ only `propext`, `Classical.choice` and `Quot.sound`.
 #print axioms QWE.Pruning.A32Cert.neg_best646_drop_len
 #print axioms QWE.Pruning.A32Cert.neg_best646_drop_r0
 #print axioms QWE.Pruning.A32Cert.neg_te646a_drop_r0
+-- Kernel bridge lemmas (A32Certs/KernelCore.lean)
+#print axioms QWE.Pruning.A32Cert.Kernel.tbl_get
+#print axioms QWE.Pruning.A32Cert.Kernel.pc_eq
+#print axioms QWE.Pruning.A32Cert.Kernel.conf_eq
+#print axioms QWE.Pruning.A32Cert.Kernel.check_false_of_weight
+#print axioms QWE.Pruning.A32Cert.Kernel.check_false_of_pair
+#print axioms QWE.Pruning.A32Cert.Kernel.leK_zero
+#print axioms QWE.Pruning.A32Cert.Kernel.dfs_zero_false
+#print axioms QWE.Pruning.A32Cert.Kernel.all_conf_false
+#print axioms QWE.Pruning.A32Cert.Kernel.check_false_of_free
