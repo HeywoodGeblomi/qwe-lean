@@ -13,8 +13,18 @@ jobs:
 
       # Mathlib cache, then `lake build` of the default target `QWE`
       # (kernel-checked core, Table 1, Table 2, and the [[12,3,3]] enumerator).
-      - name: build QWE
+      # QWE.Certs.Table2 (decide +kernel on the [[12,4,4]] code) needs >11 GB RSS and
+      # QWE.Certs.Wopt1124 needs ~7.6 GB. Both are leaves that become buildable at the same
+      # moment, so a cold build (no Actions cache for this ref, e.g. first run on main)
+      # runs them in parallel and exhausts the 16 GB runner ("runner has received a
+      # shutdown signal", exit 143). Build Table2 alone first; the rest follows.
+      - name: build QWE (heavy module Table2 first, alone)
         uses: leanprover/lean-action@v1
+        with:
+          build-args: QWE.Certs.Table2
+
+      - name: build QWE
+        run: lake build
 
       - name: kernel axiom check
         run: |

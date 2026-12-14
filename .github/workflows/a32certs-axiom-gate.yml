@@ -18,8 +18,16 @@ jobs:
 
       # Installs the pinned toolchain (lean-toolchain) and builds the default
       # target QWE with the Mathlib cache.
+      # QWE.Certs.Table2 needs >11 GB RSS and QWE.Certs.Wopt1124 ~7.6 GB; built in
+      # parallel on a cold cache they exhaust the 16 GB runner (exit 143). Build
+      # Table2 alone first, then the rest of the default target.
       - name: toolchain and Mathlib cache
         uses: leanprover/lean-action@v1
+        with:
+          build-args: QWE.Certs.Table2
+
+      - name: build QWE
+        run: lake build
 
       # A32Certs is not in the default target. Lake precompiles A32Cert.Check
       # so the native_decide evaluations run as compiled code.
