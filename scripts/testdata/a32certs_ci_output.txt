@@ -1,0 +1,40 @@
+'QWE.Pruning.A32Cert.best646_r0' depends on axioms: [propext,
+ Quot.sound,
+ QWE.Pruning.A32Cert.best646_r0._native.native_decide.ax_1_1]
+'QWE.Pruning.A32Cert.best646_r4' depends on axioms: [propext,
+ Quot.sound,
+ QWE.Pruning.A32Cert.best646_r4._native.native_decide.ax_1_1]
+'QWE.Pruning.A32Cert.ktl5k3_7_r4' depends on axioms: [propext,
+ Quot.sound,
+ QWE.Pruning.A32Cert.ktl5k3_7_r4._native.native_decide.ax_1_1]
+'QWE.Pruning.A32Cert.r2l5k3_9_r4' depends on axioms: [propext,
+ Quot.sound,
+ QWE.Pruning.A32Cert.r2l5k3_9_r4._native.native_decide.ax_1_1]
+'QWE.Pruning.A32Cert.r2l5k3_10_r4' depends on axioms: [propext,
+ Quot.sound,
+ QWE.Pruning.A32Cert.r2l5k3_10_r4._native.native_decide.ax_1_1]
+'QWE.Pruning.A32Cert.r2l5k3_11_r4' depends on axioms: [propext,
+ Quot.sound,
+ QWE.Pruning.A32Cert.r2l5k3_11_r4._native.native_decide.ax_1_1]
+'QWE.Pruning.A32Cert.te646a_r4' depends on axioms: [propext,
+ Quot.sound,
+ QWE.Pruning.A32Cert.te646a_r4._native.native_decide.ax_1_1]
+'QWE.Pruning.A32Cert.te646b_r4' depends on axioms: [propext,
+ Quot.sound,
+ QWE.Pruning.A32Cert.te646b_r4._native.native_decide.ax_1_1]
+'QWE.Pruning.A32Cert.neg_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QWE.Pruning.A32Cert.neg_best646_close_pair_r0' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QWE.Pruning.A32Cert.neg_best646_close_pair_r4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QWE.Pruning.A32Cert.neg_weight14' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QWE.Pruning.A32Cert.neg_best646_drop_len' does not depend on any axioms
+'QWE.Pruning.A32Cert.neg_best646_drop_r0' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QWE.Pruning.A32Cert.neg_te646a_drop_r0' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QWE.Pruning.A32Cert.Kernel.tbl_get' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QWE.Pruning.A32Cert.Kernel.pc_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QWE.Pruning.A32Cert.Kernel.conf_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QWE.Pruning.A32Cert.Kernel.check_false_of_weight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QWE.Pruning.A32Cert.Kernel.check_false_of_pair' depends on axioms: [propext, Quot.sound]
+'QWE.Pruning.A32Cert.Kernel.leK_zero' depends on axioms: [propext]
+'QWE.Pruning.A32Cert.Kernel.dfs_zero_false' depends on axioms: [propext, Quot.sound]
+'QWE.Pruning.A32Cert.Kernel.all_conf_false' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QWE.Pruning.A32Cert.Kernel.check_false_of_free' depends on axioms: [propext, Classical.choice, Quot.sound]
