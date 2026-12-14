@@ -14,6 +14,18 @@ run the compiled checker on the data.
 
 The runs must never be described as "kernel-verified". Nothing here says anything about 647.
 
+### Trust boundary manifest
+
+`A32Certs/TRUST_BOUNDARY.json` lists the 8 `native_decide` theorems (`best646_r0`, `best646_r4`, `ktl5k3_7_r4`,
+`r2l5k3_9_r4`, `r2l5k3_10_r4`, `r2l5k3_11_r4`, `te646a_r4`, `te646b_r4`) as **`trusted_native`**: full declaration name,
+the exact extra axiom `#print axioms` shows for it (`<name>._native.native_decide.ax_1_1`), the reason, and the
+data file and sha256 from `Data.lean`. `scripts/check_a32certs_axioms.py` passes such a theorem only if its axioms outside
+{propext, Classical.choice, Quot.sound} equal its entry exactly. It fails on any undeclared extra axiom anywhere (including
+`sorryAx`, which can never be declared), on a stale entry (declaration gone, or no longer needs the quarantine) and on
+data-hash drift. The JSON verdict marks these `kernel_checked: false`. `trusted_native` is a quarantine, not a proof level:
+none of these is kernel-checked. A kernel certificate for `best646_r0` is feasible and would let its entry be removed;
+the `r=4` ones are not (about 290 CPU-hours each).
+
 ## What the checker does (`A32Cert/Check.lean`, core Lean only)
 
 `check (M : List Nat) (r : Nat) : Bool`, `M` = 32-bit masks:

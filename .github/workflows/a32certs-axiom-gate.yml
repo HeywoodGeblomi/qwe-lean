@@ -12,6 +12,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Pure Python, no Lean: tests the gate itself (stale / undeclared / drifted manifest cases).
+      - name: gate self-tests
+        run: python3 -W ignore scripts/test_check_a32certs_axioms.py
+
       # Installs the pinned toolchain (lean-toolchain) and builds the default
       # target QWE with the Mathlib cache.
       - name: toolchain and Mathlib cache
@@ -29,7 +33,20 @@ jobs:
           echo "lean exit code: $?" >> axioms-a32certs.status
           cat axioms-a32certs.txt
 
-      - name: closed-allowlist check
+      # Closed allowlist, plus the trust-boundary manifest A32Certs/TRUST_BOUNDARY.json:
+      # declared native_decide theorems pass only as trusted_native (never kernel-checked),
+      # anything undeclared or stale fails.
+      - name: closed-allowlist and trust-boundary check
         run: |
           set -euo pipefail
-          python3 scripts/check_a32certs_axioms.py axioms-a32certs.txt "$(sed 's/.*: //' axioms-a32certs.status)"
+          python3 scripts/check_a32certs_axioms.py axioms-a32certs.txt "$(sed 's/.*: //' axioms-a32certs.status)" --json a32certs-verdict.json
+
+      - name: upload verdict
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: a32certs-verdict
+          path: |
+            a32certs-verdict.json
+            axioms-a32certs.txt
+          if-no-files-found: ignore

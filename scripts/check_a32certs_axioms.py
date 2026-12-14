@@ -1,29 +1,50 @@
 #!/usr/bin/env python3
-"""A32Certs axiom gate (Step 1).
+"""A32Certs axiom gate with an explicit trust-boundary manifest.
 
 Usage: check_a32certs_axioms.py <lean-output> <exit-code-of-lean>
+           [--manifest A32Certs/TRUST_BOUNDARY.json] [--json verdict.json]
 
-Closed allowlist: a theorem passes only if every axiom it depends on is one of
-propext, Classical.choice, Quot.sound. Anything else (sorryAx, Lean.ofReduceBool,
-Lean.ofReduceNat, Lean.trustCompiler, any `*._native.*` / native_decide axiom,
-or any custom axiom) fails the gate. Every theorem in A32Certs/*.lean must be
-reported, the Lean run must have exited 0, and no error or sorry may appear.
+Closed allowlist: a declaration passes as "axiom_allowlist" only if every axiom it
+depends on is one of propext, Classical.choice, Quot.sound.
+
+Trust boundary: a declaration may instead pass as "trusted_native" if (and only if) it has
+an entry in A32Certs/TRUST_BOUNDARY.json and its extra axioms (those outside the allowlist) are
+EXACTLY the set the entry lists. A "trusted_native" declaration is NOT kernel-checked: it
+trusts the Lean compiler, the C toolchain and the runtime (native_decide). The gate never
+reports it as kernel-checked (kernel_checked=false in the JSON verdict).
+
+The gate fails on:
+  * any declaration with an extra axiom that is not declared for it in the manifest
+    (sorryAx, Lean.ofReduceBool, any *._native.* axiom, custom axioms, ...), anywhere,
+    including declarations the manifest does not mention;
+  * any declaration whose extra axioms differ from its manifest entry (more or fewer);
+  * a stale manifest entry: declaration not in A32Certs/*.lean, no report for it, or its
+    report no longer has any extra axiom (it no longer needs the quarantine);
+  * manifest data_sha256 / data_source not matching the docstring in A32Cert/Data.lean;
+  * sorryAx in a manifest entry (never allowed), duplicate or malformed entries;
+  * a missing report, a nonzero Lean exit, a Lean error or a sorry warning.
 """
 
+import argparse
 import glob
+import json
 import os
 import re
 import sys
 
 ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
+NEVER_TRUSTABLE = {"sorryAx"}
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DEFAULT_MANIFEST = os.path.join(ROOT, "A32Certs", "TRUST_BOUNDARY.json")
+DATA_LEAN = os.path.join(ROOT, "A32Cert", "Data.lean")
 
 
-def declared_theorems() -> list[str]:
-    """Fully qualified theorem names declared in A32Certs/*.lean."""
-    names: list[str] = []
+def declared_theorems() -> list[tuple[str, str]]:
+    """(fully qualified name, source block) for each theorem in A32Certs/*.lean."""
+    out: list[tuple[str, str]] = []
     for path in sorted(glob.glob(os.path.join(ROOT, "A32Certs", "*.lean"))):
         ns: list[str] = []
+        cur: tuple[str, list[str]] | None = None
         for line in open(path, encoding="utf-8"):
             m = re.match(r"\s*namespace\s+(\S+)", line)
             if m:
@@ -34,13 +55,76 @@ def declared_theorems() -> list[str]:
                 continue
             m = re.match(r"\s*(?:@\[[^\]]*\]\s*)?(?:private\s+|protected\s+)?theorem\s+([^\s:({\[]+)", line)
             if m:
-                names.append(".".join(ns + [m.group(1)]) if ns else m.group(1))
-    return names
+                if cur:
+                    out.append((cur[0], "".join(cur[1])))
+                cur = (".".join(ns + [m.group(1)]) if ns else m.group(1), [line])
+            elif cur:
+                cur[1].append(line)
+        if cur:
+            out.append((cur[0], "".join(cur[1])))
+    return out
+
+
+def data_hashes() -> dict[str, tuple[str, str]]:
+    """Data def name -> (docstring text, sha256), from the docstrings in A32Cert/Data.lean."""
+    res: dict[str, tuple[str, str]] = {}
+    pending: tuple[str, str] | None = None
+    for line in open(DATA_LEAN, encoding="utf-8"):
+        m = re.match(r"/--\s*(.*?)\s*sha256\s+([0-9a-f]{64})", line)
+        if m:
+            pending = (m.group(1), m.group(2))
+            continue
+        m = re.match(r"def\s+(\w+)\b", line)
+        if m and pending:
+            res[m.group(1)] = pending
+            pending = None
+    return res
+
+
+def load_manifest(path: str, failures: list[str]) -> dict[str, dict]:
+    entries: dict[str, dict] = {}
+    try:
+        doc = json.load(open(path, encoding="utf-8"))
+    except Exception as e:  # missing or malformed manifest is a gate failure
+        failures.append(f"trust-boundary manifest unreadable ({path}): {e}")
+        return entries
+    if doc.get("schema") != 1 or doc.get("trust") != "trusted_native" or not isinstance(doc.get("entries"), list):
+        failures.append("trust-boundary manifest: need schema=1, trust='trusted_native', entries=[...]")
+        return entries
+    for i, e in enumerate(doc["entries"]):
+        name = e.get("declaration") if isinstance(e, dict) else None
+        if not isinstance(name, str):
+            failures.append(f"manifest entry #{i}: missing 'declaration'")
+            continue
+        extra = e.get("allowed_extra_axioms")
+        ok = (
+            isinstance(extra, list) and extra and all(isinstance(a, str) for a in extra)
+            and all(isinstance(e.get(k), str) and e.get(k) for k in ("reason", "data", "data_source", "data_sha256"))
+        )
+        if not ok:
+            failures.append(f"manifest entry {name}: needs non-empty allowed_extra_axioms, reason, data, data_source, data_sha256")
+            continue
+        if name in entries:
+            failures.append(f"manifest entry {name}: duplicate")
+            continue
+        bad = (set(extra) & (ALLOWED | NEVER_TRUSTABLE))
+        if bad:
+            failures.append(f"manifest entry {name}: may not list {sorted(bad)} as an allowed extra axiom")
+            continue
+        entries[name] = e
+    return entries
 
 
 def main() -> int:
-    text = open(sys.argv[1], encoding="utf-8").read()
-    lean_rc = int(sys.argv[2]) if len(sys.argv) > 2 else 0
+    ap = argparse.ArgumentParser()
+    ap.add_argument("lean_output")
+    ap.add_argument("lean_rc", nargs="?", type=int, default=0)
+    ap.add_argument("--manifest", default=DEFAULT_MANIFEST)
+    ap.add_argument("--json", dest="json_out", default=None)
+    args = ap.parse_args()
+
+    text = open(args.lean_output, encoding="utf-8").read()
+    lean_rc = args.lean_rc
     # Join wrapped axiom lists: a report ends at the closing ']'.
     joined = re.sub(r"\n\s+", " ", text)
     reports: dict[str, list[str]] = {}
@@ -49,8 +133,13 @@ def main() -> int:
     for m in re.finditer(r"^'([^']+)' does not depend on any axioms", joined, re.M):
         reports[m.group(1)] = []
 
-    required = declared_theorems()
+    theorems = declared_theorems()
+    required = [n for n, _ in theorems]
+    sources = dict(theorems)
     failures: list[str] = []
+    manifest = load_manifest(args.manifest, failures)
+    hashes = data_hashes()
+
     if lean_rc != 0:
         failures.append(f"lean exited with {lean_rc}")
     if re.search(r"^.*: error(\(|:)", text, re.M):
@@ -60,30 +149,86 @@ def main() -> int:
     if not required:
         failures.append("no theorems found in A32Certs/*.lean")
 
+    # Manifest entries must still be live: declared, reported, still needing the quarantine,
+    # and tied to the exact data the docstring in Data.lean names.
+    for name, e in manifest.items():
+        if name not in sources:
+            failures.append(f"{name}: STALE manifest entry (declaration not found in A32Certs/*.lean)")
+            continue
+        if name in reports and not [a for a in reports[name] if a not in ALLOWED]:
+            failures.append(f"{name}: STALE manifest entry (no extra axioms any more; remove it from the manifest)")
+        d = hashes.get(e["data"])
+        if d is None:
+            failures.append(f"{name}: manifest data '{e['data']}' not found in A32Cert/Data.lean")
+        else:
+            if d[1] != e["data_sha256"]:
+                failures.append(f"{name}: manifest data_sha256 {e['data_sha256'][:12]}.. != Data.lean {d[1][:12]}..")
+            if not d[0].startswith(e["data_source"]):
+                failures.append(f"{name}: manifest data_source '{e['data_source']}' != Data.lean '{d[0]}'")
+        if not re.search(r"\bcheck\s+" + re.escape(e["data"]) + r"\b", sources[name]):
+            failures.append(f"{name}: source does not call check on manifest data '{e['data']}'")
+
+    verdicts: list[dict] = []
+
+    def judge(name: str, axioms: list[str], extra_label: str = "") -> None:
+        extra = sorted(a for a in axioms if a not in ALLOWED)
+        entry = manifest.get(name)
+        if not extra:
+            status, trust = ("PASS", "axiom_allowlist")
+        elif entry is not None and set(extra) == set(entry["allowed_extra_axioms"]) and not (set(extra) & NEVER_TRUSTABLE):
+            status, trust = ("TRUSTED_NATIVE", "trusted_native")
+        else:
+            status, trust = ("FAIL", None)
+            if entry is None:
+                failures.append(f"{name}: undeclared axiom(s) outside allowlist: {extra}")
+            else:
+                failures.append(
+                    f"{name}: extra axioms {extra} != manifest {sorted(entry['allowed_extra_axioms'])}"
+                )
+        print(f"  {status:16}{extra_label}{name}: [{', '.join(axioms)}]")
+        verdicts.append({
+            "declaration": name,
+            "status": status.lower(),
+            "trust": trust,
+            "kernel_checked": trust == "axiom_allowlist",
+            "axioms": axioms,
+            "extra_axioms": extra,
+        })
+
     print("A32Certs axiom gate: allowlist = {propext, Classical.choice, Quot.sound}")
+    print(f"  trust boundary: {len(manifest)} declaration(s) declared trusted_native (NOT kernel-checked)")
     for name in required:
         if name not in reports:
-            print(f"  MISSING  {name}: no #print axioms report")
+            print(f"  MISSING       {name}: no #print axioms report")
             failures.append(f"{name}: missing report")
+            verdicts.append({"declaration": name, "status": "missing", "trust": None, "kernel_checked": False})
             continue
-        axioms = reports[name]
-        extra = [a for a in axioms if a not in ALLOWED]
-        status = "FAIL" if extra else "PASS"
-        print(f"  {status:7}  {name}: [{', '.join(axioms)}]")
-        if extra:
-            failures.append(f"{name}: outside allowlist: {extra}")
+        judge(name, reports[name])
     for name in sorted(set(reports) - set(required)):
-        extra = [a for a in reports[name] if a not in ALLOWED]
-        print(f"  {'FAIL' if extra else 'PASS':7}  (extra) {name}: [{', '.join(reports[name])}]")
-        if extra:
-            failures.append(f"{name}: outside allowlist: {extra}")
+        judge(name, reports[name], "(extra) ")
+
+    n_native = sum(1 for v in verdicts if v["status"] == "trusted_native")
+    n_allow = sum(1 for v in verdicts if v["status"] == "pass")
+    summary = {
+        "ok": not failures,
+        "axiom_allowlist": n_allow,
+        "trusted_native": n_native,
+        "failures": failures,
+    }
+    if args.json_out:
+        with open(args.json_out, "w", encoding="utf-8") as f:
+            json.dump({"summary": summary, "declarations": verdicts}, f, indent=2)
+            f.write("\n")
 
     if failures:
         print(f"A32Certs axiom gate FAILED ({len(failures)} problem(s)):")
         for f in failures:
             print(f"  - {f}")
         return 1
-    print(f"A32Certs axiom gate ok ({len(required)} theorems)")
+    print(
+        f"A32Certs axiom gate ok: {n_allow} on the axiom allowlist, {n_native} trusted_native "
+        f"(declared in the manifest, NOT kernel-checked), {len(required)} theorems total"
+    )
     return 0
 
 
