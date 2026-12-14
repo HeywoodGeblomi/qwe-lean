@@ -49,6 +49,24 @@ jobs:
         with:
           build-args: QWE.Certs.Table2
 
+      # The other heavy certs in the default target (Wopt1124 ~7.6 GB, plus
+      # Table2Upper11 and WoptThm22) can still build side by side in the full
+      # `lake build` and thrash swap. Build each one alone, in sequence, first.
+      - name: build heavy cert Wopt1124 alone
+        run: |
+          free -h
+          lake build QWE.Certs.Wopt1124
+
+      - name: build heavy cert Table2Upper11 alone
+        run: |
+          free -h
+          lake build QWE.Certs.Table2Upper11
+
+      - name: build heavy cert WoptThm22 alone
+        run: |
+          free -h
+          lake build QWE.Certs.WoptThm22
+
       - name: build QWE
         run: lake build
 
