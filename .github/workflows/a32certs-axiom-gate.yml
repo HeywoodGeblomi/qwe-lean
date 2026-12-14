@@ -12,14 +12,48 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Cold builds of QWE exhaust the 16 GB runner's RAM (exit 143). Add swap so
+      # memory peaks spill to disk instead of killing the runner.
+      - name: add swap
+        run: |
+          set -euo pipefail
+          df -h / /mnt || true
+          swapon --show || true
+          free -h
+          # If the image already has swap active, turn it off and replace it.
+          for s in $(swapon --noheadings --show=NAME); do sudo swapoff "$s"; done
+          sudo rm -f /swapfile /mnt/swapfile
+          avail_kb=$(df -Pk /mnt | awk 'NR==2 {print $4}')
+          # 32 GiB if at least 48 GiB is free, otherwise 16 GiB; keep >= 12 GiB free.
+          if [ "$avail_kb" -ge $((48 * 1024 * 1024)) ]; then size_gb=32
+          elif [ "$avail_kb" -ge $((28 * 1024 * 1024)) ]; then size_gb=16
+          else size_gb=$(( avail_kb / 1024 / 1024 - 12 )); fi
+          echo "swap size: ${size_gb} GiB (free on /mnt: $((avail_kb / 1024 / 1024)) GiB)"
+          test "$size_gb" -ge 4
+          sudo fallocate -l "${size_gb}G" /mnt/swapfile || sudo dd if=/dev/zero of=/mnt/swapfile bs=1M count=$((size_gb * 1024))
+          sudo chmod 600 /mnt/swapfile
+          sudo mkswap /mnt/swapfile
+          sudo swapon /mnt/swapfile
+          swapon --show
+          free -h
+          df -h / /mnt
+
       # Pure Python, no Lean: tests the gate itself (stale / undeclared / drifted manifest cases).
       - name: gate self-tests
         run: python3 -W ignore scripts/test_check_a32certs_axioms.py
 
       # Installs the pinned toolchain (lean-toolchain) and builds the default
       # target QWE with the Mathlib cache.
+      # QWE.Certs.Table2 needs >11 GB RSS and QWE.Certs.Wopt1124 ~7.6 GB; built in
+      # parallel on a cold cache they exhaust the 16 GB runner (exit 143). Build
+      # Table2 alone first, then the rest of the default target.
       - name: toolchain and Mathlib cache
         uses: leanprover/lean-action@v1
+        with:
+          build-args: QWE.Certs.Table2
+
+      - name: build QWE
+        run: lake build
 
       # A32Certs is not in the default target. Lake precompiles A32Cert.Check
       # so the native_decide evaluations run as compiled code.
