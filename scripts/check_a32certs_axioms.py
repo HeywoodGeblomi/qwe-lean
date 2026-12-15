@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """A32Certs axiom gate with an explicit trust-boundary manifest.
 
-Usage: check_a32certs_axioms.py <lean-output> <exit-code-of-lean>
+Usage: check_a32certs_axioms.py <lean-output> <exit-code-of-lean (required)>
            [--manifest A32Certs/TRUST_BOUNDARY.json] [--json verdict.json]
 
 Closed allowlist: a declaration passes as "axiom_allowlist" only if every axiom it
@@ -18,7 +18,7 @@ The gate fails on:
     (sorryAx, Lean.ofReduceBool, any *._native.* axiom, custom axioms, ...), anywhere,
     including declarations the manifest does not mention;
   * any declaration whose extra axioms differ from its manifest entry (more or fewer);
-  * a stale manifest entry: declaration not in A32Certs/*.lean, no report for it, or its
+  * a stale manifest entry: declaration not in A32Certs/**/*.lean, no report for it, or its
     report no longer has any extra axiom (it no longer needs the quarantine);
   * manifest data_sha256 / data_source not matching the docstring in A32Cert/Data.lean;
   * sorryAx in a manifest entry (never allowed), duplicate or malformed entries;
@@ -39,29 +39,107 @@ DEFAULT_MANIFEST = os.path.join(ROOT, "A32Certs", "TRUST_BOUNDARY.json")
 DATA_LEAN = os.path.join(ROOT, "A32Cert", "Data.lean")
 
 
+def strip_comments(text: str) -> str:
+    """Blank out Lean comments and string literals, keeping line structure.
+
+    Handles `-- ...` line comments, nested `/- ... -/` block comments (including doc and
+    module doc comments) and "..." string literals, so that a `theorem`, `end` or `namespace` inside
+    a comment or a string can never be mistaken for code.
+    """
+    out: list[str] = []
+    i, n, depth = 0, len(text), 0
+    while i < n:
+        c = text[i]
+        if depth:
+            if text.startswith("/-", i):
+                depth += 1
+                out.append("  ")
+                i += 2
+            elif text.startswith("-/", i):
+                depth -= 1
+                out.append("  ")
+                i += 2
+            else:
+                out.append("\n" if c == "\n" else " ")
+                i += 1
+        elif text.startswith("/-", i):
+            depth = 1
+            out.append("  ")
+            i += 2
+        elif text.startswith("--", i):
+            while i < n and text[i] != "\n":
+                out.append(" ")
+                i += 1
+        elif c == '"':
+            out.append('"')
+            i += 1
+            while i < n and text[i] != '"':
+                if text[i] == "\\" and i + 1 < n:
+                    out.append(" ")
+                    i += 1
+                out.append("\n" if text[i] == "\n" else " ")
+                i += 1
+            if i < n:
+                out.append('"')
+                i += 1
+        else:
+            out.append(c)
+            i += 1
+    return "".join(out)
+
+
+_ATTR = r"@\[(?:[^\[\]]|\[[^\]]*\])*\]\s*"
+_MODS = r"(?:(?:private|protected|noncomputable|unsafe|partial|nonrec|public|meta)\s+)*"
+_TOKEN = re.compile(
+    r"^[ \t]*(?:"
+    r"(?P<ns>namespace)\s+(?P<nsname>\S+)"
+    r"|(?P<sec>section)\b[ \t]*(?P<secname>[^\s]*)"
+    r"|(?P<end>end)\b[ \t]*(?P<endname>[^\s]*)"
+    r"|(?:" + _ATTR + r")*" + _MODS + r"(?P<kw>theorem|lemma)\s+(?P<name>[^\s:({\[]+)"
+    r")",
+    re.M,
+)
+
+
+def theorems_in(text: str) -> list[tuple[str, str]]:
+    """(fully qualified name, source block) for each theorem or lemma in one Lean source text.
+
+    Comments and strings are removed first. Namespaces and sections are tracked on a stack
+    so `end` closes whatever is innermost (a section does not pop a namespace). A name
+    may follow `theorem`/`lemma` on the next line, and modifiers and attributes (also on earlier
+    lines) are accepted.
+    """
+    code = strip_comments(text)
+    scopes: list[list[str]] = []  # each scope: namespace components it adds (empty for a section)
+    out: list[tuple[str, int, int]] = []
+    heads: list[tuple[str, int]] = []
+    for m in _TOKEN.finditer(code):
+        if m.group("ns"):
+            scopes.append(m.group("nsname").split("."))
+        elif m.group("sec"):
+            scopes.append([])
+        elif m.group("end"):
+            if scopes:
+                scopes.pop()
+        else:
+            name = m.group("name")
+            if name.startswith("_root_."):
+                full = name[len("_root_."):]
+            else:
+                full = ".".join([c for s in scopes for c in s] + [name])
+            heads.append((full, m.start()))
+    res: list[tuple[str, str]] = []
+    for k, (full, pos) in enumerate(heads):
+        stop = heads[k + 1][1] if k + 1 < len(heads) else len(code)
+        res.append((full, code[pos:stop]))
+    return res
+
+
 def declared_theorems() -> list[tuple[str, str]]:
-    """(fully qualified name, source block) for each theorem in A32Certs/*.lean."""
+    """(fully qualified name, source block) for each theorem/lemma in A32Certs/**/*.lean."""
     out: list[tuple[str, str]] = []
-    for path in sorted(glob.glob(os.path.join(ROOT, "A32Certs", "*.lean"))):
-        ns: list[str] = []
-        cur: tuple[str, list[str]] | None = None
-        for line in open(path, encoding="utf-8"):
-            m = re.match(r"\s*namespace\s+(\S+)", line)
-            if m:
-                ns.append(m.group(1))
-                continue
-            if re.match(r"\s*end\b", line) and ns:
-                ns.pop()
-                continue
-            m = re.match(r"\s*(?:@\[[^\]]*\]\s*)?(?:private\s+|protected\s+)?theorem\s+([^\s:({\[]+)", line)
-            if m:
-                if cur:
-                    out.append((cur[0], "".join(cur[1])))
-                cur = (".".join(ns + [m.group(1)]) if ns else m.group(1), [line])
-            elif cur:
-                cur[1].append(line)
-        if cur:
-            out.append((cur[0], "".join(cur[1])))
+    for path in sorted(glob.glob(os.path.join(ROOT, "A32Certs", "**", "*.lean"), recursive=True)):
+        out.extend(theorems_in(open(path, encoding="utf-8").read()))
     return out
 
 
@@ -118,7 +196,7 @@ def load_manifest(path: str, failures: list[str]) -> dict[str, dict]:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("lean_output")
-    ap.add_argument("lean_rc", nargs="?", type=int, default=0)
+    ap.add_argument("lean_rc", type=int, help="exit code of the Lean run (required: no default, fails closed)")
     ap.add_argument("--manifest", default=DEFAULT_MANIFEST)
     ap.add_argument("--json", dest="json_out", default=None)
     args = ap.parse_args()
@@ -147,13 +225,13 @@ def main() -> int:
     if re.search(r"declaration uses 'sorry'", text):
         failures.append("lean output reports a declaration using sorry")
     if not required:
-        failures.append("no theorems found in A32Certs/*.lean")
+        failures.append("no theorems found in A32Certs/**/*.lean")
 
     # Manifest entries must still be live: declared, reported, still needing the quarantine,
     # and tied to the exact data the docstring in Data.lean names.
     for name, e in manifest.items():
         if name not in sources:
-            failures.append(f"{name}: STALE manifest entry (declaration not found in A32Certs/*.lean)")
+            failures.append(f"{name}: STALE manifest entry (declaration not found in A32Certs/**/*.lean)")
             continue
         if name in reports and not [a for a in reports[name] if a not in ALLOWED]:
             failures.append(f"{name}: STALE manifest entry (no extra axioms any more; remove it from the manifest)")
