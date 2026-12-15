@@ -17,6 +17,8 @@ public import QWE.LP.Table1
 public import QWE.LP.SingleFlag
 public import QWE.LP.Table2Certs
 public import QWE.LP.Table2
+public import QWE.LP.Beyond12Certs
+public import QWE.LP.Beyond12
 public import QWE.Weight3.Rate
 public import QWE.Weight3.Local
 public import QWE.Weight3
