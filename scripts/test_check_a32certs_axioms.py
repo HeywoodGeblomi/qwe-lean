@@ -5,8 +5,10 @@ Uses scripts/testdata/a32certs_ci_output.txt (the real #print axioms output of t
 CI) and mutates it or the manifest to check each failure mode.
 """
 
+import importlib.util
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -18,6 +20,13 @@ FIXTURE = os.path.join(HERE, "testdata", "a32certs_ci_output.txt")
 MANIFEST = os.path.join(os.path.dirname(HERE), "A32Certs", "TRUST_BOUNDARY.json")
 POS = "QWE.Pruning.A32Cert.best646_r0"
 NEG = "QWE.Pruning.A32Cert.neg_pair"
+
+
+def load_gate():
+    spec = importlib.util.spec_from_file_location("gate_under_test", GATE)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
 
 
 def run(output: str, manifest: dict | None = None, rc: int = 0):
@@ -126,6 +135,102 @@ class Gate(unittest.TestCase):
     def test_lean_failure_fails(self):
         rc, _, _ = run(self.fixture, rc=1)
         self.assertEqual(rc, 1)
+
+
+class SourceScan(unittest.TestCase):
+    """The theorem scan behind the 'missing report' check (comments, modifiers, scopes, subfolders)."""
+
+    gate = load_gate()
+
+    def names(self, src: str) -> list[str]:
+        return [n for n, _ in self.gate.theorems_in(src)]
+
+    def test_lemma_is_found(self):
+        self.assertEqual(self.names("namespace A\nlemma foo : True := trivial\nend A\n"), ["A.foo"])
+
+    def test_modifiers_and_attributes(self):
+        src = (
+            "noncomputable theorem a1 : True := trivial\n"
+            "private theorem a2 : True := trivial\n"
+            "protected lemma a3 : True := trivial\n"
+            "@[simp] private theorem a4 : True := trivial\n"
+            "@[simp, grind =]\nnoncomputable lemma a5 : True := trivial\n"
+            "@[nolint foo [bar]] theorem a6 : True := trivial\n"
+        )
+        self.assertEqual(self.names(src), ["a1", "a2", "a3", "a4", "a5", "a6"])
+
+    def test_name_on_next_line(self):
+        self.assertEqual(self.names("theorem\n    next_line_name : True := trivial\nlemma\n  other : True := trivial\n"),
+                         ["next_line_name", "other"])
+
+    def test_end_inside_comments_does_not_pop_namespace(self):
+        src = (
+            "namespace A.B\n"
+            "-- end of the story\n"
+            "/- end\n   theorem ghost : True := trivial\n   /- nested end -/\n   end -/\n"
+            "/-- docstring with\nend\n-/\n"
+            "theorem real : True := trivial\n"
+            "end A.B\n"
+            "theorem after : True := trivial\n"
+        )
+        self.assertEqual(self.names(src), ["A.B.real", "after"])
+
+    def test_end_in_string_literal_ignored(self):
+        src = 'namespace A\ndef s := "\nend\n"\ntheorem t : True := trivial\nend A\n'
+        self.assertEqual(self.names(src), ["A.t"])
+
+    def test_section_end_does_not_pop_namespace(self):
+        src = "namespace A\nsection\nend\ntheorem t : True := trivial\nsection S\nend S\nend A\n"
+        self.assertEqual(self.names(src), ["A.t"])
+
+    def test_root_prefix(self):
+        self.assertEqual(self.names("namespace A\ntheorem _root_.x.y : True := trivial\nend A\n"), ["x.y"])
+
+    def test_subfolder_is_scanned(self):
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "A32Certs", "sub", "deeper"))
+            open(os.path.join(d, "A32Certs", "top.lean"), "w").write("theorem top_thm : True := trivial\n")
+            open(os.path.join(d, "A32Certs", "sub", "deeper", "x.lean"), "w").write(
+                "namespace N\nlemma deep_lemma : True := trivial\nend N\n")
+            g = load_gate()
+            g.ROOT = d
+            self.assertEqual(sorted(n for n, _ in g.declared_theorems()), ["N.deep_lemma", "top_thm"])
+
+    def test_undeclared_lemma_in_subfolder_fails_end_to_end(self):
+        """A lemma added under a subfolder has no #print axioms report, so the gate must fail."""
+        with tempfile.TemporaryDirectory() as d:
+            sub = os.path.join(os.path.dirname(MANIFEST), "sub_selftest")
+            os.makedirs(sub, exist_ok=True)
+            path = os.path.join(sub, "x.lean")
+            try:
+                open(path, "w").write("namespace Z\nnoncomputable lemma added : True := trivial\nend Z\n")
+                rc, out, _ = run(Gate.fixture)
+            finally:
+                os.remove(path)
+                os.rmdir(sub)
+            self.assertEqual(rc, 1)
+            self.assertIn("Z.added: missing report", out)
+
+    def test_real_sources_still_yield_24_declarations(self):
+        self.assertEqual(len(self.gate.declared_theorems()), 24)
+
+
+class FailClosedAndWorkflow(unittest.TestCase):
+    def test_missing_exit_code_argument_is_an_error(self):
+        with tempfile.TemporaryDirectory() as d:
+            out = os.path.join(d, "o.txt")
+            open(out, "w").write(Gate.fixture)
+            p = subprocess.run([sys.executable, GATE, out], capture_output=True, text=True)
+        self.assertNotEqual(p.returncode, 0)
+        self.assertIn("lean_rc", p.stderr)
+
+    def test_workflow_name_is_quoted_and_permissions_read_only(self):
+        wf = open(os.path.join(os.path.dirname(HERE), ".github", "workflows", "a32certs-axiom-gate.yml")).read()
+        for line in wf.splitlines():
+            if re.match(r"\s*name:", line) and "#" in line:
+                self.assertRegex(line, r"""name:\s*(".*#.*"|'.*#.*')\s*$""", line)
+        self.assertRegex(wf, r"(?m)^permissions:\n  contents: read\n")
+        self.assertNotRegex(wf, r"(?m)^\s+(contents|actions|packages|id-token): write")
 
 
 if __name__ == "__main__":

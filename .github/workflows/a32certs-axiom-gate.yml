@@ -5,9 +5,13 @@ on:
   push:
     branches: [main]
 
+# The gate only reads the repository and uploads an artifact.
+permissions:
+  contents: read
+
 jobs:
   a32certs-axiom-gate:
-    name: A32Certs #print axioms gate
+    name: "A32Certs #print axioms gate"
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -40,7 +44,10 @@ jobs:
 
       # Pure Python, no Lean: tests the gate itself (stale / undeclared / drifted manifest cases).
       - name: gate self-tests
-        run: python3 -W ignore scripts/test_check_a32certs_axioms.py
+        run: |
+          set -euo pipefail
+          python3 -W ignore scripts/test_check_a32certs_axioms.py
+          python3 -W ignore scripts/test_check_qwe_core_axioms.py
 
       # Installs the pinned toolchain (lean-toolchain) and builds the default
       # target QWE with the Mathlib cache.
@@ -93,6 +100,26 @@ jobs:
           set -euo pipefail
           python3 scripts/check_a32certs_axioms.py axioms-a32certs.txt "$(sed 's/.*: //' axioms-a32certs.status)" --json a32certs-verdict.json
 
+      # QWE core sweep. Walks the Lean environment (not the source text) and collects the axioms of
+      # every declaration defined in a QWE / QWE.* module, including auxiliary ones. Closed allowlist
+      # {propext, Classical.choice, Quot.sound}; Lean.ofReduceBool (native_decide), *._native.*,
+      # Lean.trustCompiler, sorryAx and custom axioms all fail. TRUST_BOUNDARY.json does NOT apply here.
+      # Modules outside the default target (QWE.Pruning.*) are built first so the sweep can import them.
+      - name: build QWE modules outside the default target
+        run: lake build QWE.Pruning.A32Results
+
+      - name: QWE core axiom sweep (environment walk)
+        run: |
+          set -uo pipefail
+          lake env lean scripts/QWECoreAxiomSweep.lean > axioms-qwe-core.txt 2>&1
+          echo "$?" > axioms-qwe-core.rc
+          head -c 20000 axioms-qwe-core.txt
+
+      - name: QWE core closed-allowlist check (no exemptions)
+        run: |
+          set -euo pipefail
+          python3 scripts/check_qwe_core_axioms.py axioms-qwe-core.txt "$(cat axioms-qwe-core.rc)" --json qwe-core-verdict.json
+
       - name: upload verdict
         if: always()
         uses: actions/upload-artifact@v4
@@ -101,4 +128,6 @@ jobs:
           path: |
             a32certs-verdict.json
             axioms-a32certs.txt
+            qwe-core-verdict.json
+            axioms-qwe-core.txt
           if-no-files-found: ignore
