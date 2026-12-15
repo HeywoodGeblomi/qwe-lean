@@ -211,6 +211,144 @@ class SourceScan(unittest.TestCase):
             self.assertEqual(rc, 1)
             self.assertIn("Z.added: missing report", out)
 
+    def test_char_literal_double_quote_does_not_blank_later_theorems(self):
+        """Hole 1: '"' used to open a string, so every theorem after it vanished from the required list."""
+        src = (
+            "namespace A\n"
+            "def q : Char := '\"'\n"
+            "theorem after_quote : True := trivial\n"
+            "theorem after_quote2 : True := trivial\n"
+            "end A\n"
+            "theorem outside : True := trivial\n"
+        )
+        self.assertEqual(self.names(src), ["A.after_quote", "A.after_quote2", "outside"])
+
+    def test_char_literal_escapes(self):
+        lits = [r"'\"'", r"'\''", r"'\\'", r"'\n'", r"'\t'", r"'\x41'", r"'\u03B1'", "'a'", "'\"'", "'α'", "'''"[:0] or "' '"]
+        for lit in lits:
+            with self.subTest(lit=lit):
+                src = f"namespace A\ndef c := {lit}\ntheorem t : True := trivial\nend A\ntheorem u : True := trivial\n"
+                self.assertEqual(self.names(src), ["A.t", "u"], lit)
+        src = "namespace A\ndef cs := ['\"', '\\'', '\\\\', '\"']\ntheorem t : True := trivial\nend A\n"
+        self.assertEqual(self.names(src), ["A.t"])
+
+    def test_char_literal_does_not_hide_end_or_comment_openers(self):
+        src = "namespace A\ndef c := '-'\ndef d := '/'\ntheorem t : True := trivial\nend A\ntheorem u : True := trivial\n"
+        self.assertEqual(self.names(src), ["A.t", "u"])
+        # a comment opener written as a char pair is still a comment
+        self.assertEqual(self.names("namespace A\n-- '\"\ntheorem t : True := trivial\nend A\n"), ["A.t"])
+
+    def test_identifier_primes_are_not_char_literals(self):
+        src = (
+            "namespace A\n"
+            "theorem foo' (h' : True) (x'' : Nat) : True := h'\n"
+            "theorem bar : f h' x'' = g x' 'c' := by simp\n"
+            "def s := \"quoted \\\"text\\\" and end\"\n"
+            "theorem baz : True := trivial\n"
+            "end A\n"
+            "theorem outside : True := trivial\n"
+        )
+        self.assertEqual(self.names(src), ["A.foo'", "A.bar", "A.baz", "outside"])
+
+    def test_escaped_quote_in_string_still_works(self):
+        src = 'namespace A\ndef s := "a\\"b\nend\n"\ntheorem t : True := trivial\nend A\n'
+        self.assertEqual(self.names(src), ["A.t"])
+
+    def test_interpolated_string_with_nested_string(self):
+        src = (
+            "namespace A\n"
+            'def s := s!"a{"b\nend\nc"}d"\n'
+            "theorem t : True := trivial\n"
+            'def u := f!"{x}{"}"}end"\n'
+            "theorem t2 : True := trivial\n"
+            'def v := m!"{"{"}\nend\n"\n'
+            "theorem t3 : True := trivial\n"
+            "end A\n"
+            "theorem outside : True := trivial\n"
+        )
+        self.assertEqual(self.names(src), ["A.t", "A.t2", "A.t3", "outside"])
+
+    def test_interpolated_string_with_char_and_brace_inside(self):
+        src = "namespace A\ndef s := s!\"{'}'}{\"}\"}\nend\"\ntheorem t : True := trivial\nend A\n"
+        self.assertEqual(self.names(src), ["A.t"])
+
+    def test_plain_string_with_brace_is_not_interpolated(self):
+        src = 'namespace A\ndef s := "{"\ndef r := "x{\nend\n"\ntheorem t : True := trivial\nend A\n'
+        self.assertEqual(self.names(src), ["A.t"])
+
+    def test_guillemet_names(self):
+        src = (
+            "namespace A\n"
+            'def «a"b» := 1\n'
+            "def «x -- y» := 2\n"
+            "def «p /- q» := 3\n"
+            "theorem «my thm» : True := trivial\n"
+            "theorem «plain» : True := trivial\n"
+            "theorem «B.c».d : True := trivial\n"
+            "theorem after : True := trivial\n"
+            "end A\n"
+        )
+        self.assertEqual(self.names(src), ["A.«my thm»", "A.plain", "A.«B.c».d", "A.after"])
+        self.assertEqual(self.names("namespace «a b»\ntheorem t : True := trivial\nend «a b»\ntheorem u : True := trivial\n"),
+                         ["«a b».t", "u"])
+
+    def test_mutual_end_does_not_pop_namespace(self):
+        """Hole 2: 'end' of a mutual block popped the namespace, so later theorems lost their prefix."""
+        src = (
+            "namespace A\n"
+            "mutual\n"
+            "theorem ev : True := trivial\n"
+            "theorem od : True := trivial\n"
+            "end\n"
+            "theorem after_mutual : True := trivial\n"
+            "end A\n"
+            "theorem outside : True := trivial\n"
+        )
+        self.assertEqual(self.names(src), ["A.ev", "A.od", "A.after_mutual", "outside"])
+
+    def test_mutual_nested_in_section_and_namespace(self):
+        src = (
+            "namespace A\nsection S\nnamespace B\n"
+            "mutual\ninductive T : Type\n  | a\nend\n"
+            "theorem t1 : True := trivial\n"
+            "mutual\ntheorem m1 : True := trivial\nmutual\ntheorem m2 : True := trivial\nend\ntheorem m3 : True := trivial\nend\n"
+            "theorem t2 : True := trivial\n"
+            "end B\nend S\ntheorem t3 : True := trivial\nend A\n"
+            "theorem outside : True := trivial\n"
+        )
+        self.assertEqual(self.names(src), ["A.B.t1", "A.B.m1", "A.B.m2", "A.B.m3", "A.B.t2", "A.t3", "outside"])
+
+    def test_mutual_word_inside_comment_or_name_is_not_a_block(self):
+        src = "namespace A\n-- mutual\n/- mutual -/\ntheorem mutual_thm : True := trivial\ndef mutualfoo := 1\nend A\ntheorem u : True := trivial\n"
+        self.assertEqual(self.names(src), ["A.mutual_thm", "u"])
+
+    def test_noncomputable_and_public_sections_are_blocks(self):
+        """Same family as hole 2: 'noncomputable section ... end' must not pop the namespace either."""
+        src = (
+            "namespace A\n"
+            "noncomputable section\ntheorem a : True := trivial\nend\n"
+            "@[expose] public section X\ntheorem b : True := trivial\nend X\n"
+            "public section\ntheorem c : True := trivial\nend\n"
+            "theorem d : True := trivial\nend A\n"
+            "theorem outside : True := trivial\n"
+        )
+        self.assertEqual(self.names(src), ["A.a", "A.b", "A.c", "A.d", "outside"])
+
+    def test_missing_report_for_theorem_after_char_literal_fails_end_to_end(self):
+        """End to end: a theorem after a '"' char literal must still be required, so no report => gate fails."""
+        with tempfile.TemporaryDirectory() as d:
+            sub = os.path.join(os.path.dirname(MANIFEST), "charlit_selftest")
+            os.makedirs(sub, exist_ok=True)
+            path = os.path.join(sub, "x.lean")
+            try:
+                open(path, "w").write("namespace Z\ndef q : Char := '\"'\ntheorem sneaky : True := trivial\nend Z\n")
+                rc, out, _ = run(Gate.fixture)
+            finally:
+                os.remove(path)
+                os.rmdir(sub)
+            self.assertEqual(rc, 1)
+            self.assertIn("Z.sneaky: missing report", out)
+
     def test_real_sources_still_yield_24_declarations(self):
         self.assertEqual(len(self.gate.declared_theorems()), 24)
 

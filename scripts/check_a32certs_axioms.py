@@ -39,84 +39,148 @@ DEFAULT_MANIFEST = os.path.join(ROOT, "A32Certs", "TRUST_BOUNDARY.json")
 DATA_LEAN = os.path.join(ROOT, "A32Cert", "Data.lean")
 
 
-def strip_comments(text: str) -> str:
-    """Blank out Lean comments and string literals, keeping line structure.
+_CHAR_LIT = re.compile(r"'(?:\\(?:x[0-9a-fA-F]{2}|u[0-9a-fA-F]{4}|[^\n])|[^\\'\n])'")
 
-    Handles `-- ...` line comments, nested `/- ... -/` block comments (including doc and
-    module doc comments) and "..." string literals, so that a `theorem`, `end` or `namespace` inside
-    a comment or a string can never be mistaken for code.
+
+def _ident_char(c: str) -> bool:
+    """Characters that can continue a Lean identifier (so a following ' is a prime, as in h' or x'')."""
+    return c.isalnum() or c in "_'!?"
+
+
+def _blanked(s: str) -> str:
+    return "".join("\n" if ch == "\n" else " " for ch in s)
+
+
+def strip_comments(text: str) -> str:
+    r"""Blank out Lean comments, string literals and char literals, keeping line structure.
+
+    Handles '-- ...' line comments, nested '/- ... -/' block comments (including doc and
+    module doc comments), "..." string literals, interpolated strings s!"..{ .. }.." (the {..}
+    part is scanned as code, so a string nested inside it does not end the outer string), char
+    literals ('"', '\"', '\'', '\\', '\n', '\x41', '\u03B1') and «guillemet» names (kept verbatim,
+    but nothing inside them is read as a comment or a string). So a theorem, end or namespace
+    inside any of these can never be mistaken for code, and a stray quote can never swallow what
+    follows. A ' directly after an identifier character is a prime (h', x'') and never opens a
+    char literal.
     """
     out: list[str] = []
-    i, n, depth = 0, len(text), 0
-    while i < n:
-        c = text[i]
-        if depth:
-            if text.startswith("/-", i):
+    n = len(text)
+
+    def block_comment(i: int) -> int:
+        depth, j = 1, i + 2
+        while j < n and depth:
+            if text.startswith("/-", j):
                 depth += 1
-                out.append("  ")
-                i += 2
-            elif text.startswith("-/", i):
+                j += 2
+            elif text.startswith("-/", j):
                 depth -= 1
-                out.append("  ")
+                j += 2
+            else:
+                j += 1
+        out.append(_blanked(text[i:j]))
+        return j
+
+    def string(i: int, interp: bool) -> int:
+        out.append('"')
+        i += 1
+        while i < n:
+            c = text[i]
+            if c == "\\" and i + 1 < n:
+                out.append(" " + ("\n" if text[i + 1] == "\n" else " "))
                 i += 2
+            elif c == '"':
+                out.append('"')
+                return i + 1
+            elif interp and c == "{":
+                start = len(out)
+                i = code(i + 1, True)
+                out[start:] = [_blanked("".join(out[start:])), " "]
             else:
                 out.append("\n" if c == "\n" else " ")
                 i += 1
-        elif text.startswith("/-", i):
-            depth = 1
-            out.append("  ")
-            i += 2
-        elif text.startswith("--", i):
-            while i < n and text[i] != "\n":
-                out.append(" ")
+        return i
+
+    def code(i: int, nested: bool) -> int:
+        braces = 0
+        while i < n:
+            c = text[i]
+            if text.startswith("/-", i):
+                i = block_comment(i)
+            elif text.startswith("--", i):
+                j = text.find("\n", i)
+                j = n if j < 0 else j
+                out.append(" " * (j - i))
+                i = j
+            elif c == '"':
+                interp = i >= 2 and text[i - 1] == "!" and text[i - 2].isalpha()
+                i = string(i, interp)
+            elif c == "«" and "»" in text[i:]:
+                j = text.index("»", i) + 1
+                out.append(text[i:j])
+                i = j
+            elif c == "'" and (i == 0 or not _ident_char(text[i - 1])) and _CHAR_LIT.match(text, i):
+                j = _CHAR_LIT.match(text, i).end()
+                out.append("'" + " " * (j - i - 2) + "'")
+                i = j
+            elif nested and c == "}" and braces == 0:
+                return i + 1
+            else:
+                if nested and c == "{":
+                    braces += 1
+                elif nested and c == "}":
+                    braces -= 1
+                out.append(c)
                 i += 1
-        elif c == '"':
-            out.append('"')
-            i += 1
-            while i < n and text[i] != '"':
-                if text[i] == "\\" and i + 1 < n:
-                    out.append(" ")
-                    i += 1
-                out.append("\n" if text[i] == "\n" else " ")
-                i += 1
-            if i < n:
-                out.append('"')
-                i += 1
-        else:
-            out.append(c)
-            i += 1
+        return i
+
+    code(0, False)
     return "".join(out)
 
 
 _ATTR = r"@\[(?:[^\[\]]|\[[^\]]*\])*\]\s*"
 _MODS = r"(?:(?:private|protected|noncomputable|unsafe|partial|nonrec|public|meta)\s+)*"
+_SEC_MODS = r"(?:(?:noncomputable|public|meta|unsafe|@\[[^\]\n]*\])[ \t]+)*"
+_NAME = r"(?:«[^»\n]*»|[^\s:({\[«])+"
 _TOKEN = re.compile(
     r"^[ \t]*(?:"
-    r"(?P<ns>namespace)\s+(?P<nsname>\S+)"
-    r"|(?P<sec>section)\b[ \t]*(?P<secname>[^\s]*)"
+    r"(?P<ns>namespace)\s+(?P<nsname>(?:«[^»\n]*»|[^\s«])+)"
+    r"|" + _SEC_MODS + r"(?P<sec>section)\b[ \t]*(?P<secname>[^\s]*)"
+    r"|(?P<mut>mutual)\b"
     r"|(?P<end>end)\b[ \t]*(?P<endname>[^\s]*)"
-    r"|(?:" + _ATTR + r")*" + _MODS + r"(?P<kw>theorem|lemma)\s+(?P<name>[^\s:({\[]+)"
+    r"|(?:" + _ATTR + r")*" + _MODS + r"(?P<kw>theorem|lemma)\s+(?P<name>" + _NAME + r")"
     r")",
     re.M,
 )
+_COMPONENT = re.compile(r"«[^»]*»|[^.«]+")
+_PLAIN_IDENT = re.compile(r"[A-Za-z_][A-Za-z0-9_']*$")
+
+
+def _components(name: str) -> list[str]:
+    """Split a dotted Lean name into components; «a b» keeps its dots, «plain» loses its guillemets."""
+    out = []
+    for c in _COMPONENT.findall(name):
+        if c.startswith("«") and _PLAIN_IDENT.match(c[1:-1]):
+            c = c[1:-1]
+        out.append(c)
+    return out
 
 
 def theorems_in(text: str) -> list[tuple[str, str]]:
     """(fully qualified name, source block) for each theorem or lemma in one Lean source text.
 
-    Comments and strings are removed first. Namespaces and sections are tracked on a stack
-    so `end` closes whatever is innermost (a section does not pop a namespace). A name
-    may follow `theorem`/`lemma` on the next line, and modifiers and attributes (also on earlier
-    lines) are accepted.
+    Comments, strings and char literals are removed first. Namespaces, sections (also
+    'noncomputable section') and mutual blocks are tracked on one stack, so 'end' closes whatever
+    is innermost: a section or a 'mutual ... end' block never pops a namespace, and only a
+    namespace adds to the name. A name may follow theorem/lemma on the next line, and modifiers
+    and attributes (also on earlier lines) are accepted.
     """
     code = strip_comments(text)
-    scopes: list[list[str]] = []  # each scope: namespace components it adds (empty for a section)
-    out: list[tuple[str, int, int]] = []
+    scopes: list[list[str]] = []  # one entry per open block: namespace components it adds (empty for section/mutual)
     heads: list[tuple[str, int]] = []
     for m in _TOKEN.finditer(code):
         if m.group("ns"):
-            scopes.append(m.group("nsname").split("."))
-        elif m.group("sec"):
+            scopes.append(_components(m.group("nsname")))
+        elif m.group("sec") or m.group("mut"):
             scopes.append([])
         elif m.group("end"):
             if scopes:
@@ -124,9 +188,9 @@ def theorems_in(text: str) -> list[tuple[str, str]]:
         else:
             name = m.group("name")
             if name.startswith("_root_."):
-                full = name[len("_root_."):]
+                full = ".".join(_components(name[len("_root_."):]))
             else:
-                full = ".".join([c for s in scopes for c in s] + [name])
+                full = ".".join([c for s in scopes for c in s] + _components(name))
             heads.append((full, m.start()))
     res: list[tuple[str, str]] = []
     for k, (full, pos) in enumerate(heads):

@@ -12,6 +12,11 @@ A32Certs/TRUST_BOUNDARY.json is deliberately NOT read: nothing in QWE core may b
 Fails closed on:
   * a missing/nonzero Lean exit code, a Lean error, a sorry warning;
   * a missing or malformed summary line, or a declaration count of zero;
+  * a partial environment walk: the sweep prints one "QWE core sweep: module <M> declarations=<n>"
+    line per imported QWE module. The gate requires exactly one such line for every QWE module on
+    disk (and no others), the counts to add up to the reported total, and a count of at least 1 for
+    every module whose source declares anything (theorem, def, instance, ...; a pure re-export
+    file such as QWE.lean may legitimately count 0);
   * any "'decl' depends on axioms: [...]" report with an axiom outside the allowlist, and a
     union-of-axioms line with an axiom outside the allowlist (even if no per-declaration line);
   * the sweep's import list not covering every QWE/**/*.lean file (so a module cannot be skipped),
@@ -20,6 +25,7 @@ Fails closed on:
 
 import argparse
 import glob
+import importlib.util
 import json
 import os
 import re
@@ -40,6 +46,35 @@ def core_modules(root: str = ROOT) -> list[str]:
 
 def swept_imports(path: str) -> set[str]:
     return set(re.findall(r"^import\s+(QWE\S*)\s*$", open(path, encoding="utf-8").read(), re.M))
+
+
+def _strip_comments(text: str) -> str:
+    """Comment/string stripper shared with the A32Certs gate (one Lean lexer, one place to fix)."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "check_a32certs_axioms.py")
+    spec = importlib.util.spec_from_file_location("check_a32certs_axioms_lexer", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod.strip_comments(text)
+
+
+_DECL = re.compile(
+    r"^[ \t]*(?:@\[[^\]\n]*\][ \t]*)*"
+    r"(?:(?:private|protected|noncomputable|unsafe|partial|nonrec|public|meta|scoped|local)\s+)*"
+    r"(?:theorem|lemma|def|abbrev|instance|structure|inductive|class|opaque|axiom)\b",
+    re.M,
+)
+
+
+def module_path(root: str, mod: str) -> str:
+    return os.path.join(root, *mod.split(".")) + ".lean"
+
+
+def declares_something(root: str, mod: str) -> bool:
+    """True if the module's source has at least one declaration, so a sweep count of 0 for it is wrong."""
+    path = module_path(root, mod)
+    if not os.path.exists(path):
+        return False
+    return bool(_DECL.search(_strip_comments(open(path, encoding="utf-8").read())))
 
 
 def parse_list(s: str) -> list[str]:
@@ -73,6 +108,26 @@ def main() -> int:
         failures.append("missing 'QWE core sweep: modules=.. declarations=..' summary line")
     if n_decls is not None and n_decls <= 0:
         failures.append("QWE core sweep checked zero declarations")
+
+    # Per-module counts: every QWE module on disk must have exactly one count line, nothing else may
+    # appear, the counts must add up to the total, and a module that declares something must count >= 1.
+    per_module: dict[str, int] = {}
+    for m in re.finditer(r"^QWE core sweep: module (\S+) declarations=(\d+)\s*$", joined, re.M):
+        if m.group(1) in per_module:
+            failures.append(f"duplicate per-module count line for {m.group(1)}")
+        per_module[m.group(1)] = int(m.group(2))
+    expected_mods = core_modules(args.root)
+    no_count = sorted(set(expected_mods) - set(per_module))
+    if no_count:
+        failures.append(f"partial sweep: no per-module declaration count for QWE module(s): {no_count}")
+    unknown = sorted(set(per_module) - set(expected_mods))
+    if unknown:
+        failures.append(f"per-module count for unknown QWE module(s) (not on disk): {unknown}")
+    if n_decls is not None and sum(per_module.values()) != n_decls:
+        failures.append(f"per-module counts add up to {sum(per_module.values())}, but the sweep reported declarations={n_decls}")
+    empty = sorted(m for m in expected_mods if per_module.get(m) == 0 and declares_something(args.root, m))
+    if empty:
+        failures.append(f"sweep counted 0 declarations for module(s) whose source declares something: {empty}")
 
     union: list[str] | None = None
     m = re.search(r"^QWE core sweep: union of axioms: \[([^\]]*)\]", joined, re.M)
@@ -111,7 +166,7 @@ def main() -> int:
         with open(args.json_out, "w", encoding="utf-8") as f:
             json.dump({
                 "summary": {"ok": ok, "modules": n_mods, "declarations": n_decls,
-                            "union_axioms": union, "leaks": leaks, "failures": failures},
+                            "per_module": per_module, "union_axioms": union, "leaks": leaks, "failures": failures},
             }, f, indent=2)
             f.write("\n")
     print(f"QWE core axiom gate: allowlist = {{propext, Classical.choice, Quot.sound}}; no manifest, no exemptions")

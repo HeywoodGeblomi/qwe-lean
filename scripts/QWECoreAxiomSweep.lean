@@ -62,6 +62,10 @@ Output, parsed by `scripts/check_qwe_core_axioms.py`:
 
 * `QWE core sweep: modules=<M> declarations=<N>`
 * `QWE core sweep: union of axioms: [..]`
+* for every imported `QWE` / `QWE.*` module, a line
+  `QWE core sweep: module <Mod> declarations=<n>` (the number of swept declarations defined in
+  that module; the checker requires one line per module on disk, counts that add up to `<N>`, and
+  a count of at least 1 for any module whose source declares something, so a partial walk fails);
 * for every declaration that depends on an axiom outside the closed allowlist
   `{propext, Classical.choice, Quot.sound}`, a line in `#print axioms` format:
   `'<decl>' depends on axioms: [..]`.
@@ -91,8 +95,17 @@ open Lean in
     for a in axs do union := union.insert a
     if axs.any (fun a => !allowed.contains a) then
       leaks := leaks.push (n, axs)
+  let mut counts : Array Nat := env.header.moduleNames.map (fun _ => 0)
+  for n in decls do
+    match env.getModuleIdxFor? n with
+    | some idx => counts := counts.modify idx.toNat (· + 1)
+    | none => pure ()
   IO.println s!"QWE core sweep: modules={mods.size} declarations={decls.size}"
   let u := union.toList.toArray.qsort (fun a b => a.toString < b.toString)
   IO.println s!"QWE core sweep: union of axioms: {u.toList}"
+  for i in [0:env.header.moduleNames.size] do
+    let m := env.header.moduleNames[i]!
+    if m.getRoot == `QWE then
+      IO.println s!"QWE core sweep: module {m} declarations={counts[i]!}"
   for (n, axs) in leaks do
     IO.println s!"'{n}' depends on axioms: {axs.toList}"
