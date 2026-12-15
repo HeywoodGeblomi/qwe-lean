@@ -222,6 +222,23 @@ open QWE
 #print axioms QWE.Cert.table2_none
 #print axioms QWE.Cert.W2_vs_paper_12
 #print axioms QWE.Cert.W_12_6_3
+-- Non-existence past n = 12 (standard LP, decide +kernel)
+#print axioms QWE.Cert.check_13_1_6
+#print axioms QWE.Cert.no_13_1_6
+#print axioms QWE.Cert.check_13_3_5
+#print axioms QWE.Cert.no_13_3_5
+#print axioms QWE.Cert.check_14_1_6
+#print axioms QWE.Cert.no_14_1_6
+#print axioms QWE.Cert.check_14_8_4
+#print axioms QWE.Cert.no_14_8_4
+#print axioms QWE.Cert.check_15_1_6
+#print axioms QWE.Cert.no_15_1_6
+#print axioms QWE.Cert.check_16_1_7
+#print axioms QWE.Cert.no_16_1_7
+#print axioms QWE.Cert.check_16_4_6
+#print axioms QWE.Cert.no_16_4_6
+#print axioms QWE.Cert.check_17_1_8
+#print axioms QWE.Cert.no_17_1_8
 -- Distance-four optimal check weights (lower bounds are table2_le; these are the equalities)
 #print axioms QWE.Cert.Wopt_12_4_4
 #print axioms QWE.Cert.Wopt_12_3_4

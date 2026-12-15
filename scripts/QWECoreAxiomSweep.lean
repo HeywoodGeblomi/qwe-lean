@@ -42,6 +42,8 @@ import QWE.LP.Table1
 import QWE.LP.Table1Certs
 import QWE.LP.Table2
 import QWE.LP.Table2Certs
+import QWE.LP.Beyond12Certs
+import QWE.LP.Beyond12
 import QWE.Pruning.A32
 import QWE.Pruning.A32Code
 import QWE.Pruning.A32Results

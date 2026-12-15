@@ -105,6 +105,14 @@ REQUIRED = [
     "QWE.Cert.Wopt_10_2_4",
     "QWE.Cert.dist_12_2_4",
     "QWE.Cert.codeWeight_12_2_4_le",
+    "QWE.Cert.no_13_1_6",
+    "QWE.Cert.no_13_3_5",
+    "QWE.Cert.no_14_1_6",
+    "QWE.Cert.no_14_8_4",
+    "QWE.Cert.no_15_1_6",
+    "QWE.Cert.no_16_1_7",
+    "QWE.Cert.no_16_4_6",
+    "QWE.Cert.no_17_1_8",
 ]
 
 
