@@ -120,7 +120,7 @@ warnings**. A clean build is 6561 jobs.
 | `.github/workflows/ci.yml` | `lake build`, kernel axiom check (A32 code theorems and the concatenated Steane enumerators), `native_decide` A32 report (expects zero uses) | — |
 | `scripts/Axioms.lean` | `#print axioms` checks | — |
 | `.github/workflows/a32certs-axiom-gate.yml`, `scripts/check_a32certs_axioms.py`, `scripts/QWECoreAxiomSweep.lean`, `scripts/check_qwe_core_axioms.py` | two closed-allowlist axiom gates: `A32Certs` (8 declared `trusted_native` `native_decide` certificates, `A32Certs/TRUST_BOUNDARY.json`) and an environment-walk sweep of every declaration in the `QWE` core, where no exemption applies | — |
-| `docs/LP_SDP_MAPPING.md` | constraint-by-constraint LP vs SDP map | — |
+| `docs/LP_SDP_MAPPING.md` | constraint-by-constraint LP vs SDP map; §4 records that `stdRows` does not rule out `[[16,5,5]]` or `[[17,3,6]]` | — |
 | `docs/lemma13-pass-log.md` | development log for the Lemma 13 proof | — |
 | `lp-probe/` | standalone project on v4.33.1 requiring `leanprover/lp`, with one `by lp` goal | see "Dependencies" |
 | `notes-src/` | the paper text (reading only) | — |
