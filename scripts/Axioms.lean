@@ -251,6 +251,11 @@ open QWE
 #print axioms QWE.Code1233.enumB_12_3_3
 #print axioms QWE.Code1233.distance_12_3_3
 #print axioms QWE.Code1233.logicals_weight_three
+-- Brandon Li's pure [[18,3,6]] code A (enumerator, decide +kernel)
+#print axioms QWE.Code1836.distance_18_3_6
+#print axioms QWE.Code1836.enumA_18_3_6
+#print axioms QWE.Code1836.enumB_18_3_6
+#print axioms QWE.Code1836.logicals_weight_six
 #print axioms QWE.Code1233.gens_weight
 
 -- Table 2 upper bounds (lower bounds are table2_le; these are the equalities)
