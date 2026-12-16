@@ -28,6 +28,7 @@ import QWE.Enumerator.Shadow
 import QWE.Enumerator.Stabilizer
 import QWE.Examples.Brandon1755
 import QWE.Examples.Brandon1755Packed
+import QWE.Examples.Brandon1755Pure
 import QWE.Examples.Code412
 import QWE.Examples.Table1Codes
 import QWE.Generators.Basis
