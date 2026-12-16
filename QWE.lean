@@ -22,6 +22,8 @@ public import QWE.LP.Beyond12
 public import QWE.Weight3.Rate
 public import QWE.Weight3.Local
 public import QWE.Weight3
+public import QWE.Examples.Brandon1755
+public import QWE.Examples.Brandon1755Packed
 public import QWE.Examples.Code412
 public import QWE.Examples.Table1Codes
 public import QWE.Certs.Table2
