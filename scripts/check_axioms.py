@@ -23,6 +23,7 @@ REQUIRED = [
     "QWE.Code1836.enumA_18_3_6",
     "QWE.Code1836.enumB_18_3_6",
     "QWE.Code1836.logicals_weight_six",
+    "QWE.Code1836.pure_18_3_6",
     "QWE.Cert.Wopt_10_1_2",
     "QWE.Cert.Wopt_10_1_3",
     "QWE.Cert.Wopt_10_2_2",
