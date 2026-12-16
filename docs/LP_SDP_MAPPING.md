@@ -83,3 +83,34 @@ Caveat: `csdp-ffi` returns **floating-point** `X, y, Z` with no certificate chec
 need rational rounding plus a Lean-checked PSD witness (e.g. an exact `LDLᵀ` with
 nonnegative `D` over `ℚ`). No such checker exists in Mathlib or in `leanprover/lp`
 today. That is the hard SDP gap. It is **out of scope** for this scaffold.
+
+## 4. `[[16,5,5]]` and `[[17,3,6]]`: the standard LP does not rule them out
+
+`checkCert` / `isEmpty_of_checkStd` close a parameter only when `stdRows` (LP (115))
+has a Farkas certificate. An exact Farkas search on `stdRows` finds **no**
+certificate for `[[16,5,5]]` or `[[17,3,6]]`. The same search reproduces the
+certificates already kernel-checked in `QWE/LP/Beyond12`:
+
+| Parameters | Search result | Weighted right-hand side |
+|---|---|---|
+| `[[13,1,6]]` | certificate (matches `cert_13_1_6`) | `-565248` |
+| `[[16,4,6]]` | certificate (matches `cert_16_4_6`) | `-5898240` |
+| `[[16,5,5]]` | no certificate | — |
+| `[[17,3,6]]` | no certificate | — |
+
+The two reproduced right-hand sides rule out a bug in the search: it finds a
+certificate when `Beyond12` has one. The standard LP is feasible for both open
+parameters, so no multiplier list can make `checkCert (stdRows n k d)` true, and
+`isEmpty_of_checkStd` does not apply.
+
+`weightRows` does not finish the job either. Feasible cells remain, including
+`(w, y, parity) = (8, 4, 0)` for `[[16,5,5]]` and `(9, 1, 1)` for `[[17,3,6]]`.
+`checkEntry` therefore cannot push the code weight past `n`.
+
+Brandon Li's public arguments (https://github.com/brandonlign/quantum, read only)
+use a different constraint system: coset-pattern Farkas certificates,
+shortened-code lists, and label elimination, plus combinatorial checks for
+`[[17,3,6]]`. That is not an `stdRows` certificate. A new certificate language
+for those rows is deferred until sorry-detect Phase 6 finishes. The explicit
+`[[18,3,6]]` code A is already kernel-checked (`QWE.Code1836.distance_18_3_6`);
+these two nonexistence claims are not.
