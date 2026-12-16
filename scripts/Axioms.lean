@@ -454,3 +454,6 @@ open QWE
 #print axioms QWE.Cert.dist_12_2_4
 #print axioms QWE.Cert.gensWeight_12_2_4
 #print axioms QWE.Cert.codeWeight_12_2_4_le
+-- Brandon Li's [[17,5,5]] code: distance exactly 5, and purity (decide +kernel, packed scan)
+#print axioms QWE.Packed.dist_17_5_5
+#print axioms QWE.Packed.pure_17_5_5

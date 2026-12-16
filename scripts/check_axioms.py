@@ -113,6 +113,8 @@ REQUIRED = [
     "QWE.Cert.no_16_1_7",
     "QWE.Cert.no_16_4_6",
     "QWE.Cert.no_17_1_8",
+    "QWE.Packed.dist_17_5_5",
+    "QWE.Packed.pure_17_5_5",
 ]
 
 
