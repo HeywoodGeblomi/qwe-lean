@@ -77,6 +77,12 @@ jobs:
           free -h
           lake build QWE.Certs.WoptThm22
 
+      # 32 kernel passes over 2^10 subset sums of the [[18,3,6]] check matrix.
+      - name: build heavy cert Code1836 alone
+        run: |
+          free -h
+          lake build QWE.Certs.Code1836
+
       - name: build QWE
         run: lake build
 
