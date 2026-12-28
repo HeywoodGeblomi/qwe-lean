@@ -14,7 +14,9 @@ jobs:
     name: "A32Certs #print axioms gate"
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
       # Cold builds of QWE exhaust the 16 GB runner's RAM (exit 143). Add swap so
       # memory peaks spill to disk instead of killing the runner.
@@ -48,6 +50,7 @@ jobs:
           set -euo pipefail
           python3 -W ignore scripts/test_check_a32certs_axioms.py
           python3 -W ignore scripts/test_check_qwe_core_axioms.py
+          python3 -W ignore scripts/test_check_side_by_side_axioms.py
 
       # Installs the pinned toolchain (lean-toolchain) and builds the default
       # target QWE with the Mathlib cache.
@@ -55,7 +58,7 @@ jobs:
       # parallel on a cold cache they exhaust the 16 GB runner (exit 143). Build
       # Table2 alone first, then the rest of the default target.
       - name: toolchain and Mathlib cache
-        uses: leanprover/lean-action@v1
+        uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c # v1.8.0
         with:
           build-args: QWE.Certs.Table2
 
@@ -128,7 +131,7 @@ jobs:
 
       - name: upload verdict
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: a32certs-verdict
           path: |
@@ -136,4 +139,37 @@ jobs:
             axioms-a32certs.txt
             qwe-core-verdict.json
             axioms-qwe-core.txt
+          if-no-files-found: ignore
+
+  # SideBySideGeomBound is core Lean only, so its gate runs independently and
+  # does not wait for the heavy QWE certificate builds or download Mathlib.
+  side-by-side-axiom-gate:
+    name: "SideBySideGeomBound #print axioms gate"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: install pinned Lean toolchain
+        uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c # v1.8.0
+        with:
+          build: "false"
+          test: "false"
+          lint: "false"
+          use-mathlib-cache: "false"
+          use-github-cache: "false"
+
+      - name: SideBySideGeomBound closed-allowlist axiom gate
+        run: |
+          set -euo pipefail
+          python3 scripts/check_side_by_side_axioms.py --json side-by-side-verdict.json
+
+      - name: upload SideBySideGeomBound verdict
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: side-by-side-verdict
+          path: side-by-side-verdict.json
           if-no-files-found: ignore
