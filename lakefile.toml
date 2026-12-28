@@ -1,6 +1,6 @@
 name = "QWE"
 version = "0.1.0"
-defaultTargets = ["QWE"]
+defaultTargets = ["QWE", "SideBySideGeomBound"]
 
 [leanOptions]
 autoImplicit = false
@@ -64,3 +64,8 @@ name = "A32Kernel"
 name = "a32check"
 root = "a32tools.Run"
 supportInterpreter = false
+
+# Standalone core-Lean proof of the qLDPC Challenge #17862 side-by-side bound.
+[[lean_lib]]
+name = "SideBySideGeomBound"
+leanOptions = { warningAsError = true }
