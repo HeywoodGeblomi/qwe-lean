@@ -4,12 +4,17 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   build:
     name: lake build and axiom check
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
       # Cold builds of QWE exhaust the 16 GB runner's RAM (exit 143). Add swap so
       # memory peaks spill to disk instead of killing the runner.
@@ -45,7 +50,7 @@ jobs:
       # runs them in parallel and exhausts the 16 GB runner ("runner has received a
       # shutdown signal", exit 143). Build Table2 alone first; the rest follows.
       - name: build QWE (heavy module Table2 first, alone)
-        uses: leanprover/lean-action@v1
+        uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c # v1.8.0
         with:
           build-args: QWE.Certs.Table2
 
