@@ -5,3 +5,7 @@ notes-src/paper.html
 *.log
 scratch/
 runlogs/
+_lean4export/
+_nanoda_lib/
+second-kernel-logs/
+REPORT.md
