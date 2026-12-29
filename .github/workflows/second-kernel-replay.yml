@@ -1,0 +1,163 @@
+name: Second-kernel replay
+
+on:
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: GitHub-hosted runner label (ubuntu-latest uses swap; larger runners also work)
+        type: string
+        default: ubuntu-latest
+      ref:
+        description: Git ref to check (branch, tag, or SHA). Empty uses the dispatch ref.
+        type: string
+        default: ""
+      run_leanchecker:
+        description: Run kernel 1 (lake env leanchecker --fresh) on every library root
+        type: boolean
+        default: true
+      run_nanoda:
+        description: Run kernel 2 (lean4export/leanexport + strict nanoda) on the kernel-checked closure
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    name: leanchecker --fresh and nanoda
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 360
+    env:
+      LEAN_NUM_THREADS: "1"
+      RUN_LEANCHECKER: ${{ inputs.run_leanchecker }}
+      RUN_NANODA: ${{ inputs.run_nanoda }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+          ref: ${{ inputs.ref != '' && inputs.ref || github.sha }}
+
+      # Cold builds of QWE exhaust the 16 GB runner's RAM (exit 143). Add swap so
+      # memory peaks spill to disk instead of killing the runner.
+      - name: add swap
+        run: |
+          set -euo pipefail
+          df -h / /mnt || true
+          swapon --show || true
+          free -h
+          # If the image already has swap active, turn it off and replace it.
+          for s in $(swapon --noheadings --show=NAME); do sudo swapoff "$s"; done
+          sudo rm -f /swapfile /mnt/swapfile
+          avail_kb=$(df -Pk /mnt | awk 'NR==2 {print $4}')
+          # 32 GiB if at least 48 GiB is free, otherwise 16 GiB; keep >= 12 GiB free.
+          if [ "$avail_kb" -ge $((48 * 1024 * 1024)) ]; then size_gb=32
+          elif [ "$avail_kb" -ge $((28 * 1024 * 1024)) ]; then size_gb=16
+          else size_gb=$(( avail_kb / 1024 / 1024 - 12 )); fi
+          echo "swap size: ${size_gb} GiB (free on /mnt: $((avail_kb / 1024 / 1024)) GiB)"
+          test "$size_gb" -ge 4
+          sudo fallocate -l "${size_gb}G" /mnt/swapfile || sudo dd if=/dev/zero of=/mnt/swapfile bs=1M count=$((size_gb * 1024))
+          sudo chmod 600 /mnt/swapfile
+          sudo mkswap /mnt/swapfile
+          sudo swapon /mnt/swapfile
+          swapon --show
+          free -h
+          df -h / /mnt
+
+      - name: gate self-tests
+        run: |
+          set -euo pipefail
+          python3 -W ignore scripts/test_check_a32certs_axioms.py
+          python3 -W ignore scripts/test_check_qwe_core_axioms.py
+          python3 -W ignore scripts/test_check_side_by_side_axioms.py
+          python3 -W ignore scripts/test_check_second_kernel_audit.py
+
+      # Installs the pinned toolchain and Mathlib cache. Table2 is the first
+      # heavy leaf; building it alone keeps a cold cache from OOMing the runner.
+      - name: toolchain and Mathlib cache
+        uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c # v1.8.0
+        with:
+          build-args: QWE.Certs.Table2
+
+      - name: build heavy cert Wopt1124 alone
+        run: |
+          free -h
+          lake build QWE.Certs.Wopt1124
+
+      - name: build heavy cert Table2Upper11 alone
+        run: |
+          free -h
+          lake build QWE.Certs.Table2Upper11
+
+      - name: build heavy cert WoptThm22 alone
+        run: |
+          free -h
+          lake build QWE.Certs.WoptThm22
+
+      - name: build heavy cert Code1836 alone
+        run: |
+          free -h
+          lake build QWE.Certs.Code1836
+
+      # Code4919 peaked ~7.8 GB locally; keep it off the parallel full build.
+      - name: build heavy cert Code4919 alone
+        run: |
+          free -h
+          lake build QWE.Certs.Code4919
+
+      - name: build QWE and SideBySideGeomBound
+        run: |
+          set -euo pipefail
+          lake build QWE
+          lake build SideBySideGeomBound
+
+      - name: build A32Kernel, A32Cert, A32Results
+        run: |
+          set -euo pipefail
+          lake build A32Cert
+          lake build A32Kernel
+          lake build QWE.Pruning.A32Results
+
+      # native_decide modules evaluate compiled checkers; build them one at a time.
+      - name: build A32Certs modules sequentially
+        run: |
+          set -euo pipefail
+          lake build A32Certs.KernelCore
+          lake build A32Certs.Negative
+          lake build A32Certs.best646
+          lake build A32Certs.ktl5k3_7
+          lake build A32Certs.r2l5k3_9
+          lake build A32Certs.r2l5k3_10
+          lake build A32Certs.r2l5k3_11
+          lake build A32Certs.te646a
+          lake build A32Certs.te646b
+
+      - name: build a32check
+        run: lake build a32check
+
+      - name: second-kernel replay
+        id: replay
+        run: |
+          set -euo pipefail
+          bash scripts/second_kernel_replay.sh
+
+      - name: publish REPORT.md
+        if: always()
+        run: |
+          set -euo pipefail
+          if [ -f REPORT.md ]; then
+            cat REPORT.md >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "REPORT.md was not produced" >> "$GITHUB_STEP_SUMMARY"
+            echo "REPORT.md was not produced"
+          fi
+
+      - name: upload report and logs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: second-kernel-replay
+          path: |
+            REPORT.md
+            second-kernel-logs/
+          if-no-files-found: ignore
