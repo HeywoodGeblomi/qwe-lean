@@ -1,0 +1,29 @@
+{
+  "upload_type": "software",
+  "title": "qwe-lean: Lean 4 formalization of quantum weight enumerators, optimal check weights, and stabilizer-code nonexistence certificates",
+  "description": "<p>A Lean 4 + Mathlib formalization of Shor–Laflamme quantum weight enumerators (A_j, B_j) and Rains' shadow enumerator on QECLean stabilizer codes, proving the first-milestone statements of Wei, Han, He, Li, Liu, <i>Theory of low-weight quantum codes</i> (arXiv:2601.19848): Theorem 5/12 (weight-≤3 checks imply d = 2 and 4k ≤ n) and soundness of the weight-constrained enumerator LP, together with the quantum MacWilliams identity and shadow positivity.</p><p>It also contains kernel-checked optimal check-weight tables: all 33 finite Table 1 entries (n ≤ 9) are exact, and 49 of the 51 Table 2 entries (n = 10, 11, 12) are exact. The two entries not closed as IsWopt are (11,3,3) and (12,2,4), where a weight-5 witness is checked but the lower bound is not matched. Eight stabilizer codes past n = 12 are proved not to exist: [[13,1,6]], [[13,3,5]], [[14,1,6]], [[14,8,4]], [[15,1,6]], [[16,1,7]], [[16,4,6]] and [[17,1,8]]. Brandon Li's [[17,5,5]] code and [[18,3,6]] code A are kernel-checked for distance and purity. Seven A(32,12,15) lists of 646 words are kernel-checked to be codes; maximality and radius-4 exchanges are not kernel-checked, and 646 ties Brouwer's table. The concatenated Steane [[49,1,9]] enumerators are checked, and SideBySideGeomBound.lean proves the qLDPC Challenge #17862 side-by-side geometric bound in core Lean.</p><p>Scope: this is a standalone formalization. It proves no complexity-theoretic statement, and the intended link from constant-weight code bounds A(n,d,w) to quantum circuit lower bounds is a research direction that nothing here establishes. NP-hardness of computing the optimal check weight is deferred. The eight A32Certs native_decide certificates are a declared trusted_native boundary and are not kernel-checked.</p><p>Version 0.3.2 is a packaging release. It adds a technical one-pager as a PDF and a 300 DPI PNG, plus this metadata. The Lean sources are unchanged from v0.3.1. The earlier v0.3.1 and v0.3.0 GitHub Releases have no attached assets.</p>",
+  "creators": [
+    {
+      "name": "Geblomi, Heywood"
+    }
+  ],
+  "license": "apache-2.0",
+  "keywords": [
+    "Lean 4",
+    "formal verification",
+    "quantum error correction",
+    "quantum weight enumerators",
+    "Shor-Laflamme enumerators",
+    "optimal check weight",
+    "stabilizer codes",
+    "QECLean",
+    "axiom audit"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/HeywoodGeblomi/qwe-lean",
+      "relation": "isSupplementTo"
+    }
+  ],
+  "version": "v0.3.2"
+}
